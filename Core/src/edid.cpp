@@ -554,8 +554,9 @@ extern "C" llc_status llc_edid_build(const llc_edid_spec *spec, uint8_t *out, si
     const uint8_t hdmi[7] = {0x03, 0x0c, 0x00, 0x10, 0x00, 0x00,
                              static_cast<uint8_t>((std::min<uint32_t>(max_clock, 340000) + 4999) / 5000)};
     writer.add(3, hdmi, sizeof hdmi);
+    if (max_clock > 600000) return LLC_ERR_UNSUPPORTED;
     if (max_clock > 340000) { // HDMI Forum VSDB with SCDC, needed above 340 MHz
-        const uint8_t forum[7] = {0xd8, 0x5d, 0xc4, 0x01, static_cast<uint8_t>((max_clock + 4999) / 5000), 0x80, 0x00};
+        const uint8_t forum[7] = {0xd8, 0x5d, 0xc4, 0x01, 120, 0x80, 0x00}; // 600 MHz, the HDMI 2.0 ceiling
         writer.add(3, forum, sizeof forum);
     }
     if (writer.overflow) return LLC_ERR_UNSUPPORTED;
