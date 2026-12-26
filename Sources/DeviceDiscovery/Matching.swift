@@ -55,7 +55,7 @@ enum Matching {
         case (0x534D, 0x2109)?:
             .writable(.ms2109EEPROM)
         case (0x345F, 0x2130)?:
-            .experimental(.ms2130Flash, risk: "The EDID is stored inside this card's firmware. A failed write can permanently break the card.")
+            .readOnly(reason: "This MS2130 card keeps its EDID inside its firmware. Writing it can permanently break the card, so this version can't change it.")
         case nil:
             .readOnly(reason: "The app could not identify this device on USB, so it will not write to it.")
         default:

@@ -39,7 +39,7 @@ struct MatchingTests {
             Matching.edidSupport(for: USBIdentity(vendorID: vendor, productID: product, locationID: 0))
         }
         #expect(support(0x534D, 0x2109) == .writable(.ms2109EEPROM))
-        guard case .experimental(.ms2130Flash, _) = support(0x345F, 0x2130) else { Issue.record("not experimental"); return }
+        guard case .readOnly = support(0x345F, 0x2130) else { Issue.record("MS2130 must not be offered for writing"); return }
         guard case .readOnly = support(0xEBA4, 0x7588) else { Issue.record("not read-only"); return }
     }
 
