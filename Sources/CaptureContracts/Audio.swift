@@ -23,6 +23,14 @@ public struct AudioDevice: Sendable, Equatable, Identifiable {
     }
 }
 
+/// Whether the input's own volume leaves samples untouched, which Dolby detection needs.
+public enum InputGainState: Sendable, Equatable {
+    case unity
+    case adjusted
+    case muted
+    case unknown
+}
+
 public struct AudioStatus: Sendable, Equatable {
     public var isRunning = false
     public var format: DetectedAudioFormat = .none
@@ -34,6 +42,8 @@ public struct AudioStatus: Sendable, Equatable {
     /// How far the two device clocks differ, in parts per million.
     public var clockDriftPPM: Double = 0
     public var underruns: Int = 0
+    /// Unless `.unity`, Dolby cannot be recognised and would be heard as noise.
+    public var inputGain: InputGainState = .unknown
     public init() {}
 }
 
@@ -54,6 +64,8 @@ public protocol AudioEngine: AnyObject, Sendable {
     /// Applies changes live. Only a device or buffer change may interrupt sound.
     func update(settings: AudioSettings) async throws
     func stop() async
+    /// Problems while running, including a recovery that failed.
+    func errors() -> AsyncStream<AudioEngineError>
     /// Cheap snapshot, safe to poll at 30 Hz.
     func status() -> AudioStatus
 }

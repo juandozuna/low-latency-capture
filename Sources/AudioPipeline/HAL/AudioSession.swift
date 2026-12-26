@@ -142,6 +142,7 @@ final class AudioSession: @unchecked Sendable {
             sourceRate: sourceRate, output: outputLatency, outputRate: outputRate)
         status.clockDriftPPM = rendered.driftPPM
         status.underruns = rendered.underruns
+        status.inputGain = gain.access { $0 }
         return status
     }
 

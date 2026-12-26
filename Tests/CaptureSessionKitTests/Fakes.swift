@@ -70,6 +70,7 @@ final class FakeAudio: AudioEngine, @unchecked Sendable {
     func startExternal(settings: AudioSettings) async throws -> any AudioSink { throw AudioEngineError.formatNotSupported }
     func update(settings: AudioSettings) async throws { log.add("audio update") }
     func stop() async {}
+    func errors() -> AsyncStream<AudioEngineError> { AsyncStream { $0.finish() } }
     func status() -> AudioStatus { AudioStatus() }
 }
 

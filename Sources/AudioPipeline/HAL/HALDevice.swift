@@ -1,14 +1,6 @@
 import CaptureContracts
 import CoreAudio
 
-/// Whether the input's own volume leaves samples untouched, which Dolby detection needs.
-public enum InputGainState: Sendable, Equatable {
-    case unity
-    case adjusted
-    case muted
-    case unknown
-}
-
 struct HALDevice {
     let id: AudioObjectID
 

@@ -54,6 +54,9 @@ import Foundation
             Task { [weak self, audio] in
                 for await devices in audio.devices() { self?.state.audioDevices = devices }
             },
+            Task { [weak self, audio] in
+                for await error in audio.errors() { self?.state.audioError = Self.message(forAudio: error) }
+            },
             Task { [weak self] in
                 var tick = 0
                 while !Task.isCancelled {
@@ -288,6 +291,8 @@ import Foundation
 
     private func poll(_ tick: Int) {
         let audioStatus = audio.status()
+        // Sound came back by itself, for example after a device was plugged in again.
+        if audioStatus.isRunning, !state.audioStatus.isRunning { state.audioError = nil }
         if audioStatus != state.audioStatus { state.audioStatus = audioStatus }
         guard tick % 5 == 0 else { return }
         state.stats.append(StatsSample(time: Date(), video: presenter.status(), audio: audioStatus))
