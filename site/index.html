@@ -8,58 +8,34 @@
 <meta property="og:title" content="Low Latency Capture">
 <meta property="og:description" content="Use your Mac as a game monitor for HDMI capture cards.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="https://juandozuna.github.io/low-latency-capture/img/window.png">
+<meta property="og:image" content="https://juandozuna.github.io/low-latency-capture/img/og.png">
 <link rel="icon" href="img/icon.png">
-<style>
-/* Dusk palette from the demo picture; one wide column, screenshot first, facts in plain tables */
-:root{--bg:#17132a;--raise:#211b3a;--line:#3b3360;--text:#f6f1ff;--soft:#c3b9de;--sun:#ffc27a;--ink:#25163a;--focus:#7ff0ff;
---head:"Avenir Next","Avenir","Segoe UI",system-ui,sans-serif;--body:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color-scheme:dark}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--text);font:17px/1.6 var(--body)}
-.w{max-width:1120px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
-header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding-block:20px}
-.brand{display:flex;gap:10px;align-items:center;font:600 17px var(--head)}.brand img{width:34px;height:34px}
-nav{display:flex;gap:20px;font-size:15px}
-a{color:var(--sun)}nav a{color:var(--soft);text-decoration:none}nav a:hover{color:var(--text)}
-a:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:3px;border-radius:4px}
-h1{font:700 clamp(38px,6.4vw,72px)/1.04 var(--head);letter-spacing:-.025em;margin:44px 0 18px;max-width:15ch;text-wrap:balance}
-.lead{font-size:clamp(18px,2.2vw,21px);color:var(--soft);max-width:56ch;margin:0 0 28px}
-.cta{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:14px}
-.btn{display:inline-block;background:var(--sun);color:var(--ink);font:700 17px var(--head);text-decoration:none;padding:14px 24px;border-radius:10px}
-.btn:hover{background:#ffd49f}
-.fine{font-size:15px;color:var(--soft);margin:0}
-.shot{margin:44px 0 0}.shot img{display:block;width:100%;height:auto;border-radius:12px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-figcaption{font-size:14px;color:var(--soft);margin-top:10px}
-section{padding-block:72px 0}
-h2{font:700 clamp(26px,3.4vw,36px)/1.15 var(--head);letter-spacing:-.015em;margin:0 0 14px;text-wrap:balance}
-h3{font:600 19px var(--head);margin:0 0 6px}p{max-width:66ch;margin:0 0 14px}
-.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:30px 40px;margin-top:28px}.feats p{color:var(--soft);margin:0}
-.t{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--raise);margin-top:22px}
-table{border-collapse:collapse;width:100%;font-size:16px}th,td{text-align:left;vertical-align:top;padding:13px 18px;border-bottom:1px solid var(--line)}
-tr:last-child>*{border-bottom:0}thead th{color:var(--soft);font-weight:600;font-size:14px}tbody th{font-weight:600;min-width:170px}td{min-width:200px;color:var(--soft)}
-.num{font:700 20px var(--head);color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap}
-.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px;margin-top:26px}.pair figure{margin:0}.pair img{display:block;width:100%;height:auto;border-radius:10px}
-ol{padding-left:22px;max-width:66ch}li{margin:9px 0}li::marker{color:var(--sun);font-weight:700}
-.note{background:var(--raise);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-top:22px}.note p:last-child{margin:0}
-details{border-bottom:1px solid var(--line);padding:14px 0;max-width:760px}summary{cursor:pointer;font:600 18px var(--head)}details p{margin:10px 0 0;color:var(--soft)}
-code{font:15px ui-monospace,"SF Mono",Menlo,monospace;overflow-wrap:anywhere}
-footer{margin-top:80px;border-top:1px solid var(--line);padding-block:28px 48px;font-size:15px;color:var(--soft)}footer p{max-width:80ch}
-</style>
+<link rel="icon" sizes="16x16" href="img/favicon-16.png">
+<link rel="icon" sizes="32x32" href="img/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="display.js"></script>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <div class="w">
 <header class="top"><span class="brand"><img src="img/icon.png" alt="">Low Latency Capture</span>
-<nav aria-label="Page"><a href="#cards">Cards</a><a href="#install">Install</a><a href="https://github.com/juandozuna/low-latency-capture">Source</a></nav></header>
+<nav aria-label="Page"><a href="#cards">Cards</a><a href="#install">Install</a><a href="https://github.com/juandozuna/low-latency-capture">Source <span aria-hidden="true">↗</span></a></nav></header>
 
-<main>
-<h1>Your Mac is the game monitor.</h1>
+<main id="main">
+<div class="hero">
+<div class="intro">
+<h1>Your Mac is the <em>game monitor.</em></h1>
 <p class="lead">Plug a console into an HDMI capture card, open the app and play fullscreen. Picture and sound arrive with as little added delay as the Mac allows.</p>
-<div class="cta"><a class="btn" href="https://github.com/juandozuna/low-latency-capture/releases/download/v0.1.0-beta.1/Low-Latency-Capture-0.1.0.dmg">Download the beta for Mac</a>
+<div class="cta"><a class="btn" href="https://github.com/juandozuna/low-latency-capture/releases/download/v0.1.0-beta.1/Low-Latency-Capture-0.1.0.dmg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download the beta for Mac</a>
 <p class="fine">Free and open source. macOS 14 or later.</p></div>
 <p class="fine">This beta isn't signed with an Apple certificate yet, so macOS asks you to <a href="#install">allow it once</a>.</p>
-<figure class="shot"><img src="img/window.png" width="2400" height="1433" alt="The app window: devices on the left, the game in the middle, picture settings on the right."><figcaption>The app with a real USB capture card connected. The game picture is a demo image.</figcaption></figure>
+</div>
+<div class="art" aria-hidden="true">
+<picture><source type="image/webp" srcset="img/display-720.webp 720w, img/display-1240.webp 1240w" sizes="(max-width: 840px) 100vw, 63vw"><img width="1240" height="856" src="img/display.png" alt=""></picture>
+<canvas></canvas>
+</div>
+</div>
+<figure class="shot"><picture><source type="image/webp" srcset="img/window-720.webp 720w, img/window-1440.webp 1440w, img/window-2400.webp 2400w" sizes="(max-width: 1240px) 90vw, 1160px"><img src="img/window.png" width="2400" height="1433" alt="The app window: devices on the left, the game in the middle, picture settings on the right."></picture><figcaption>The app with a real USB capture card connected. The game picture is a demo image.</figcaption></figure>
 
 <section id="delay"><h2>What the app adds to the delay</h2>
 <p>Every frame is drawn as soon as it arrives. When a newer frame is ready, the older one is dropped, so delay can't pile up during a long session.</p>
@@ -68,7 +44,7 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding-block:28px 48px;
 <tr><th>Picture, in a window</th><td class="num">10 to 35 ms</td><td>macOS composites the window first.</td></tr>
 <tr><th>Sound</th><td class="num">about 15 ms</td><td>Includes both audio device buffers. No dropouts in a 19-minute run.</td></tr>
 </tbody></table></div>
-<p class="fine" style="margin-top:14px">Measured on an M4 Max MacBook Pro with one USB card at 1080p60. Your card adds its own delay before the app sees the frame, and no software can remove that.</p></section>
+<p class="fine" >Measured on an M4 Max MacBook Pro with one USB card at 1080p60. Your card adds its own delay before the app sees the frame, and no software can remove that.</p></section>
 
 <section><h2>Built for playing, not recording</h2>
 <div class="feats">
@@ -79,8 +55,8 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding-block:28px 48px;
 <div><h3>Settings per card</h3><p>Resolution, scaling, crop, aspect, colour range and picture controls. Save them as profiles.</p></div>
 <div><h3>EDID workshop</h3><p>Build, check and export the EDID that tells a console which modes to send. Writing works on a few chips only.</p></div>
 </div>
-<div class="pair"><figure><img src="img/audio.png" loading="lazy" alt="Audio settings with output, buffer size and level meters."><figcaption>Sound settings and live meters</figcaption></figure>
-<figure><img src="img/edid.png" loading="lazy" alt="The EDID workshop with a preset, its checks and the export button."><figcaption>EDID workshop</figcaption></figure></div></section>
+<div class="pair"><figure><picture><source type="image/webp" srcset="img/audio-720.webp 720w, img/audio-1440.webp 1440w, img/audio-2400.webp 2400w" sizes="(max-width: 700px) 90vw, 560px"><img src="img/audio.png" width="2400" height="1433" loading="lazy" alt="Audio settings with output, buffer size and level meters."></picture><figcaption>Sound settings and live meters</figcaption></figure>
+<figure><picture><source type="image/webp" srcset="img/edid-720.webp 720w, img/edid-1440.webp 1440w, img/edid-2400.webp 2400w" sizes="(max-width: 700px) 90vw, 560px"><img src="img/edid.png" width="2400" height="1433" loading="lazy" alt="The EDID workshop with a preset, its checks and the export button."></picture><figcaption>EDID workshop</figcaption></figure></div></section>
 
 <section id="cards"><h2>Will my card work?</h2>
 <p>USB cards that show up as a camera on your Mac should work. This beta has been tested on one card, so please <a href="https://github.com/juandozuna/low-latency-capture/issues">report how yours does</a>.</p>
@@ -94,21 +70,21 @@ footer{margin-top:80px;border-top:1px solid var(--line);padding-block:28px 48px;
 <tr><th>Intel Macs</th><td>Included in the download, not tested.</td></tr>
 </tbody></table></div></section>
 
-<section id="install"><h2>Install</h2>
+<section id="install"><h2>Install</h2><div>
 <ol>
 <li>Open the downloaded file and drag the app into Applications.</li>
 <li>Open the app. macOS says it can't check it. Choose <strong>Done</strong>.</li>
 <li>Go to <strong>System Settings, Privacy &amp; Security</strong>, scroll down and choose <strong>Open Anyway</strong>.</li>
 <li>Allow camera and microphone access. macOS treats a capture card as a camera, and its sound as a microphone.</li>
 </ol>
-<div class="note"><p>Only do this if you trust the download. You can compare its SHA-256 with the one on the <a href="https://github.com/juandozuna/low-latency-capture/releases">release page</a>, or build the app yourself from the source.</p><p><code>@@SHA@@</code></p></div></section>
+<div class="note"><p>Only do this if you trust the download. You can compare its SHA-256 with the one on the <a href="https://github.com/juandozuna/low-latency-capture/releases">release page</a>, or build the app yourself from the source.</p><p><code>@@SHA@@</code></p></div></div></section>
 
-<section><h2>Questions</h2>
+<section class="questions"><h2>Questions</h2><div>
 <details><summary>The picture is black. What now?</summary><p>Check the HDMI cable, then turn off HDCP on the console. PlayStation has this under Settings, System, HDMI. The app can't get around HDCP.</p></details>
 <details><summary>The picture freezes but the sound keeps going.</summary><p>The card has stopped sending usable video. Unplug its USB cable for a few seconds, and connect it straight to the Mac instead of through a hub.</p></details>
 <details><summary>Does the app send anything over the internet?</summary><p>It has no accounts, analytics or update checks. The picture and sound stay on your Mac.</p></details>
 <details><summary>Can it record or stream?</summary><p>No. Use OBS for that.</p></details>
-<details><summary>Is there a Windows version?</summary><p>Not yet. It is planned.</p></details></section>
+<details><summary>Is there a Windows version?</summary><p>Not yet. It is planned.</p></details></div></section>
 </main>
 </div>
 <footer><div class="w"><p>MIT licence. <a href="https://github.com/juandozuna/low-latency-capture">Source code on GitHub</a></p>

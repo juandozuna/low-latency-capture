@@ -1,4 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#dc2626"/>
-  <text x="32" y="32" dy="0.35em" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="26" font-weight="600" fill="#ffffff">LL</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+  <linearGradient id="case" x2=".32" y2="1">
+    <stop stop-color="#605881"/><stop offset=".28" stop-color="#292040"/><stop offset=".68" stop-color="#150f26"/><stop offset="1" stop-color="#40213c"/>
+  </linearGradient>
+  <linearGradient id="rim" x2=".23" y2="1">
+    <stop stop-color="white"/><stop offset=".24" stop-color="#b3a4da"/><stop offset=".53" stop-color="#624376"/><stop offset=".68" stop-color="#ff97aa"/><stop offset=".81" stop-color="#fff3c6"/><stop offset="1" stop-color="#bb6386"/>
+  </linearGradient>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#493a98"/><stop offset=".38" stop-color="#e04d85"/><stop offset=".68" stop-color="#ffad65"/><stop offset="1" stop-color="#ff6549"/>
+  </linearGradient>
+  <linearGradient id="ray"><stop stop-color="#ff4769" stop-opacity="0"/><stop offset=".48" stop-color="#ff7854"/><stop offset="1" stop-color="#ffffcd"/></linearGradient>
+  <linearGradient id="shine" x2=".9" y2=".32"><stop stop-color="white" stop-opacity=".54"/><stop offset=".5" stop-color="white" stop-opacity=".03"/><stop offset="1" stop-color="white" stop-opacity=".22"/></linearGradient>
+  <filter id="blur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="21"/></filter>
+  <rect id="tile" x="100" y="100" width="824" height="824" rx="188"/>
+  <rect id="pane" x="350" y="338" width="472" height="362" rx="54"/>
+  <clipPath id="cut"><use href="#pane"/></clipPath>
+  <clipPath id="inside"><use href="#tile"/></clipPath>
+  <path id="speed" d="M70 472H454L520 491L454 512H70ZM80 559H551L623 580L551 601H80ZM70 646H389L454 663L389 680H70Z"/>
+</defs>
+<use href="#tile" transform="translate(0 23)" fill-opacity=".42" filter="url(#blur)"/>
+<use href="#tile" fill="url(#case)" stroke="url(#rim)" stroke-width="5"/>
+<g clip-path="url(#inside)">
+  <g transform="translate(0 102) skewY(-10)">
+    <g fill="url(#shine)" stroke="url(#rim)" stroke-width="10">
+      <use href="#pane" transform="translate(-130 -64)"/>
+      <use href="#pane" transform="translate(-65 -32)"/>
+    </g>
+    <use href="#pane" fill="#ff446f" filter="url(#blur)" opacity=".65"/>
+    <g clip-path="url(#cut)">
+      <use href="#pane" fill="url(#sky)"/>
+      <circle cx="664" cy="504" r="83" fill="#ffbe61" filter="url(#blur)"/>
+      <circle cx="664" cy="504" r="78" fill="#fff4b8"/>
+      <path fill="#8d3865" d="M340 606L531 497L638 570L760 508L835 564V710H340Z"/>
+      <path fill="#321c50" d="M340 630L494 561L606 608L736 550L828 612V710H340Z"/>
+      <path fill="#16102e" d="M340 650L528 604L643 644L778 593L845 624V710H340Z"/>
+      <path fill="url(#shine)" d="M340 612L740 321H340Z"/>
+    </g>
+    <use href="#pane" fill="none" stroke="url(#rim)" stroke-width="16"/>
+    <use href="#pane" fill="none" stroke="#fff7dc" stroke-width="4"/>
+    <use href="#speed" fill="#ff573b" filter="url(#blur)"/>
+    <use href="#speed" fill="url(#ray)"/>
+  </g>
+</g>
 </svg>
