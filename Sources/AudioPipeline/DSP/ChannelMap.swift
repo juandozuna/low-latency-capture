@@ -115,6 +115,14 @@ enum ChannelMap {
                 for slot in needed { matrix[found[slot]!, slot] = 1 }
                 return matrix
             }
+            // 7.1 on a 5.1 system: the rear pair joins the surrounds, 3 dB down like every BS.775 fold.
+            let main = (0..<6).compactMap { found[$0] }
+            if source == 8, main.count == 6, Set(main).count == 6 {
+                for slot in 0..<6 { matrix[main[slot], slot] = 1 }
+                matrix[main[4], 6] = minus3dB
+                matrix[main[5], 7] = minus3dB
+                return matrix
+            }
         }
 
         // ITU-R BS.775 Lo/Ro, LFE left out.
