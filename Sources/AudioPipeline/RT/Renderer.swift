@@ -5,10 +5,12 @@ import LLCCore
 final class Renderer {
     static let maxFrames = 8192
     private static let decodedChunk = 1536
-    private static let marginFrames = 32
+    /// Covers the drift that builds up before the controller has learned the clock difference.
+    private static let marginFrames = 96
 
     private let core: AudioCore
     private let outputRate: Double
+    private let hostTime: @convention(c) () -> UInt64
     private let resampler = Resampler(channels: ChannelMap.slots, capacity: 1 << 16)
     private let wide = UnsafeMutablePointer<Float>.allocate(capacity: maxFrames * ChannelMap.slots)
     private let mixed = UnsafeMutablePointer<Float>.allocate(capacity: maxFrames * ChannelMap.maxOutputs)
@@ -26,11 +28,18 @@ final class Renderer {
     private var offsetFrames = 0
     private var primed = false
     private var resync = false
+    /// Seconds per host tick. Read here once, never on the real-time thread.
+    private let secondsPerTick: Double = {
+        var info = mach_timebase_info_data_t()
+        mach_timebase_info(&info)
+        return Double(info.numer) / Double(info.denom) / 1e9
+    }()
     /// Extra fill earned by underruns, per source.
     private var extraPCM = 0
     private var extraDecoded = 0
 
-    init(core: AudioCore, outputRate: Double) {
+    init(core: AudioCore, outputRate: Double, hostTime: @escaping @convention(c) () -> UInt64 = mach_absolute_time) {
+        self.hostTime = hostTime
         self.core = core
         self.outputRate = outputRate
         gate = Ramp(sampleRate: outputRate)
@@ -98,8 +107,10 @@ final class Renderer {
 
         if !primed {
             guard fill >= target, !switching else { return idle(decay: dt) }
-            llc_ring_drop(ring, UInt32(fill - target))
-            fill = target
+            // Start exactly where the controller wants to be, or it first drains the reserve and overshoots.
+            let start = target - Int(pendingFrames())
+            llc_ring_drop(ring, UInt32(fill - start))
+            fill = start
             llc_drift_init(&drift, Double(target))
             resampler.reset()
             state.ringFrames = Double(target)
@@ -109,7 +120,9 @@ final class Renderer {
         }
 
         drift.target_fill_frames = Double(target)
-        let correction = llc_drift_update(&drift, Double(fill), dt)
+        // Audio arrives in whole blocks. Without counting the part of the next block that has already been
+        // recorded, the fill would swing by a block as the two clocks slide past each other.
+        let correction = llc_drift_update(&drift, Double(fill) + pendingFrames(), dt)
         let ratio = nominal * correction
 
         var count = frames
@@ -148,6 +161,13 @@ final class Renderer {
         state.driftPPM = (correction - 1) * 1_000_000
         state.peaks = meter.peaks
         publish()
+    }
+
+    private func pendingFrames() -> Double {
+        guard state.source == .pcm, producer.writtenAt > 0 else { return 0 }
+        let now = hostTime()
+        let elapsed = now > producer.writtenAt ? Double(now - producer.writtenAt) * secondsPerTick : 0
+        return min(elapsed * state.sampleRate, Double(producer.chunk))
     }
 
     private func refresh() {

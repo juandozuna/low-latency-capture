@@ -122,6 +122,7 @@ final class InputStage {
         state.chunk = max(state.chunk, frames)
         state.bitstream = bitstream
         state.hasSignal = true
+        state.writtenAt = mach_absolute_time()
         let latest = state
         core.producer.tryAccess { $0 = latest }
     }

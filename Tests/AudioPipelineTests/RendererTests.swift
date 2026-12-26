@@ -184,7 +184,7 @@ struct RendererTests {
     }
 
     // 30 minutes through the real Renderer is about 86 million frames, far too slow unoptimised.
-    // Needs a release build that compiles (see AudioSession.asAudioError). Run with: swift test -c release -Xswiftc -enable-testing --filter clockDrift
+    // Too slow for a debug build. Run with: swift test -c release -Xswiftc -enable-testing --filter clockDrift
     @Test(.enabled(if: soakEnabled), arguments: [150.0, -150.0])
     func clockDriftOverThirtyMinutes(ppm: Double) throws {
         let h = try Harness()
@@ -223,7 +223,7 @@ struct RendererTests {
     }
 }
 
-private var soakEnabled: Bool {
+var soakEnabled: Bool {
     #if DEBUG
     ProcessInfo.processInfo.environment["LLC_SOAK"] != nil
     #else

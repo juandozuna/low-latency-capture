@@ -11,6 +11,8 @@ struct ProducerState {
     var sampleRate = 0.0
     /// Largest block written so far, in frames.
     var chunk = 0
+    /// Host time of the last write, so the reader can tell how far into the next block it is.
+    var writtenAt: UInt64 = 0
     var bitstream = LLC_BITSTREAM_NONE
     var hasSignal = false
 }
