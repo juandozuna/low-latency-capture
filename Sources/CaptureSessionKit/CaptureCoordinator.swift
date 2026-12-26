@@ -234,7 +234,7 @@ import Foundation
     private func handle(_ event: CaptureEvent) {
         switch event {
         case .started(let format):
-            state.video.format = format
+            state.video.format = listed(format)
             state.phase = .playing
         case .pictureRestored: state.phase = .playing
         case .noPicture: state.phase = .noPicture
@@ -245,6 +245,14 @@ import Foundation
             generation += 1
             enqueue { await $0.stopEngines() }
         }
+    }
+
+    /// Cards report rates like 60.0002, which must still match the entry in the format list.
+    private func listed(_ actual: VideoFormat) -> VideoFormat {
+        wanted?.formats.first {
+            $0.width == actual.width && $0.height == actual.height && $0.pixelFormat == actual.pixelFormat
+                && abs($0.frameRate - actual.frameRate) < 0.02
+        } ?? actual
     }
 
     // MARK: Audio

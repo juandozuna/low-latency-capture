@@ -138,4 +138,15 @@ import Testing
         let ndi = DeviceDescriptor(id: DeviceID(rawValue: "n"), kind: .ndi, name: "N", edidSupport: .managedByEncoder(nil))
         #expect(CaptureCoordinator.format(nil, for: ndi)?.codec == .ndi)
     }
+
+    @Test func matchesACardThatReportsAnInexactRate() async {
+        let rig = Rig()
+        rig.coordinator.launch()
+        rig.catalog.send([card("a")])
+        _ = await rig.until { rig.state.phase == .playing }
+        var inexact = card("a").formats[1]
+        inexact.frameRate = 60.00024
+        rig.factory.last?.continuation.yield(.started(inexact))
+        #expect(await rig.until { rig.state.video.format == card("a").formats[1] })
+    }
 }
