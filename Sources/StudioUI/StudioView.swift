@@ -75,14 +75,13 @@ public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View,
         if isWorkshopOpen && !state.isFullScreen {
             workshop.frame(maxWidth: .infinity, maxHeight: .infinity)
         } else {
-            ZStack {
-                Color.black
-                stage
-                StageOverlay(state: state)
-            }
-            .overlay(alignment: .bottom) {
-                if !state.isFullScreen { MicrophoneBanner(state: state) }
-            }
+            // Overlays never affect the size. In a ZStack the message texts would set the window's minimum height.
+            Color.black
+                .overlay { stage }
+                .overlay { StageOverlay(state: state) }
+                .overlay(alignment: .bottom) {
+                    if !state.isFullScreen { MicrophoneBanner(state: state) }
+                }
         }
     }
 

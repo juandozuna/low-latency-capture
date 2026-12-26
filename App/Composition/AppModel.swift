@@ -51,7 +51,7 @@ import WorkshopUI
         window.collectionBehavior.insert(.fullScreenPrimary)
         window.contentMinSize = NSSize(width: 960, height: 600)
         // SwiftUI opens the window as tall as the screen. Later launches restore the user's own size.
-        if !window.setFrameUsingName(Self.frameName) {
+        if !window.setFrameUsingName(Self.frameName) || window.frame.height > (window.screen?.visibleFrame.height ?? .infinity) {
             window.setContentSize(NSSize(width: 1440, height: 860))
             window.center()
         }
