@@ -49,12 +49,12 @@ public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View,
                                                        video: state.video, audio: state.audioStatus.format))
                 .toolbar { toolbar }
                 .toolbar(state.isFullScreen ? .hidden : .automatic, for: .windowToolbar)
-        }
-        .inspector(isPresented: Binding(
-            get: { isInspectorShown && !state.isFullScreen },
-            set: { if !state.isFullScreen { isInspectorShown = $0 } }
-        )) {
-            inspectorPanel.inspectorColumnWidth(min: 280, ideal: 320, max: 400)
+                .inspector(isPresented: Binding(
+                    get: { isInspectorShown && !state.isFullScreen },
+                    set: { if !state.isFullScreen { isInspectorShown = $0 } }
+                )) {
+                    inspectorPanel.inspectorColumnWidth(min: 280, ideal: 320, max: 400)
+                }
         }
         .background(KeyMonitor(context: { shortcutContext }, perform: perform, reveal: { revealRequests += 1 }))
         .focusedSceneValue(\.studioCommandTarget, StudioCommandTarget(
@@ -64,7 +64,7 @@ public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View,
             // The workshop can be opened from the fullscreen settings popover, where it has no room.
             if isOpen && state.isFullScreen { state.actions?.toggleFullScreen() }
         }
-        .frame(minWidth: 960, minHeight: 600)
+        // No minimum size here: around a split view it sends AppKit's layout into an endless loop. The window sets it.
     }
 
     private var inspectorPanel: InspectorPanel<EDIDInspector, StatsInspector> {
