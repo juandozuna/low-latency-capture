@@ -60,6 +60,9 @@ struct AudioTab: View {
                 if let note = DeviceText.stereoOnlyNote(device) {
                     Hint(note)
                 }
+                if let warning = DeviceText.inputGainWarning(state.audioStatus.inputGain) {
+                    StatusLabel(severity: .warning, text: warning)
+                }
                 if device?.warnings.contains(.noAudioDevice) == true {
                     StatusLabel(severity: .warning, text: "No HDMI audio input was found for this card.")
                 }

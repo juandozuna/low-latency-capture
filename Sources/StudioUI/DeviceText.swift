@@ -147,3 +147,13 @@ enum DeviceText {
         return "This card delivers stereo only, so PCM surround does not reach the Mac."
     }
 }
+
+extension DeviceText {
+    static func inputGainWarning(_ gain: InputGainState) -> String? {
+        switch gain {
+        case .adjusted: "The card's input volume is not at 0 dB. PCM sound is fine, but Dolby would play as loud noise. Set the card's input to 0 dB in Audio MIDI Setup."
+        case .muted: "The card's input is muted in macOS. Unmute it in Audio MIDI Setup."
+        case .unity, .unknown: nil
+        }
+    }
+}
