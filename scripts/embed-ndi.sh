@@ -6,4 +6,9 @@ lib="$SRCROOT/Vendor/ndi/lib/libndi.dylib"
 dest="$TARGET_BUILD_DIR/$FRAMEWORKS_FOLDER_PATH"
 mkdir -p "$dest"
 cp -f "$lib" "$dest/libndi.dylib"
+licenses="$SRCROOT/Vendor/ndi/licenses"
+if [ -d "$licenses" ]; then
+  mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/NDI"
+  cp -Rf "$licenses/." "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/NDI/"
+fi
 codesign --force --sign "${EXPANDED_CODE_SIGN_IDENTITY:--}" "$dest/libndi.dylib"

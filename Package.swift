@@ -24,7 +24,7 @@ let package = Package(
         .target(name: "LLCCore", path: "Core", exclude: ["tests", "CMakeLists.txt"], sources: ["src"], publicHeadersPath: "include"),
         .target(name: "CaptureContracts", swiftSettings: swift5),
         .testTarget(name: "CaptureContractsTests", dependencies: ["CaptureContracts"], swiftSettings: swift5),
-        // NDI is loaded at run time. Built against Vendor/ndi/include when scripts/fetch-ndi.sh has run.
+        // NDI is loaded at run time, see docs/NDI.md. Always builds, with or without the library.
         .target(name: "CNDI", path: "Sources/CNDI", publicHeadersPath: "include"),
     ]
     + module("CoreBridge", ["LLCCore"])
