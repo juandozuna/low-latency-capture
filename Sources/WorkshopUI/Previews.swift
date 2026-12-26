@@ -5,6 +5,10 @@ import SwiftUI
 private final class PreviewService: EDIDService {
     let failWrites: Bool
     init(failWrites: Bool = false) { self.failWrites = failWrites }
+    var allowsExperimentalWrites: Bool {
+        get { false }
+        set {}
+    }
 
     private static let backup = EDIDBackup(date: Date(timeIntervalSince1970: 1_700_000_000), deviceLabel: "Example device",
                                            imageURL: URL(fileURLWithPath: "/dev/null"), sha256: "", edid: Data(count: 256))

@@ -13,20 +13,22 @@ public protocol ImageTransport: AnyObject {
     var identity: ImageTransportIdentity { get }
     func readImage(progress: (Double) -> Void) throws -> Data
     func writeImage(_ image: Data, progress: (Double) -> Void) throws
+    /// A size measured earlier on this card, for a card whose content no longer shows it.
+    func assumeSize(_ size: Int)
+}
+
+extension ImageTransport {
+    public func assumeSize(_ size: Int) {}
 }
 
 public typealias ImageTransportFactory = @Sendable (DeviceDescriptor, EDIDMethod) throws -> any ImageTransport
 
 public enum ImageTransports {
-    public static let ms2130Unsupported =
-        "MS2130 cards are not supported yet. Writing erases the card's whole firmware flash, the known method "
-        + "cannot tell how large that flash is or reliably identify the chip, and a failed write may not be recoverable."
-
     public static let hardware: ImageTransportFactory = { device, method in
         guard let usb = device.usb else { throw EDIDWriteError.deviceNotFound }
         switch method {
         case .ms2109EEPROM: return try MS2109Transport(usb: usb)
-        case .ms2130Flash: throw EDIDWriteError.notSupported(ms2130Unsupported)
+        case .ms2130Flash: return try MS2130Transport(usb: usb)
         }
     }
 }

@@ -147,6 +147,67 @@ import Testing
         #expect(model.report?.succeeded == true)
     }
 
+    // MARK: Flash cards
+
+    @Test func theSwitchDrivesTheServiceAndResetsWithTheDevice() async {
+        let service = FakeService()
+        service.allowsExperimentalWrites = true
+        let model = await loaded(service, device(support: experimental))
+        #expect(!service.allowsExperimentalWrites)
+        #expect(service.reads == 0)
+        model.experimentalEnabled = true
+        #expect(service.allowsExperimentalWrites)
+        await model.loadTask?.value
+        #expect(service.reads == 1)
+        model.setDevice(device("b", support: experimental))
+        #expect(!model.experimentalEnabled)
+        #expect(!service.allowsExperimentalWrites)
+    }
+
+    @Test func failedFlashWriteKeepsTheCardPluggedAndOffersRestore() async {
+        let service = FakeService()
+        let backup = FakeService.backup()
+        service.writeError = EDIDWriteError.verifyFailed(restore: backup)
+        let model = await atConfirm(service, device(support: experimental))
+        await model.loadTask?.value
+        let reads = service.reads
+        model.typedConfirmation = "WRITE"
+        await model.write()
+        #expect(model.report?.keepPlugged == true)
+        #expect(model.report?.message.hasPrefix("Do not unplug the card.") == true)
+        #expect(model.report?.restore == backup)
+        #expect(model.canRestoreFromReport)
+        #expect(service.reads == reads)
+
+        // Backing out of the confirmation keeps the warning.
+        model.requestRestore(backup)
+        model.cancelConfirm()
+        #expect(model.report?.keepPlugged == true)
+
+        service.writeError = EDIDWriteError.transport("Timeout")
+        model.requestRestore(backup)
+        model.typedConfirmation = "WRITE"
+        await model.write()
+        #expect(model.report?.keepPlugged == true)
+        #expect(model.report?.message.hasPrefix("Do not unplug the card.") == true)
+        #expect(model.report?.message.contains("plug it in again") == false)
+        #expect(model.report?.restore == backup)
+
+        service.writeError = nil
+        model.requestRestore(backup)
+        model.typedConfirmation = "WRITE"
+        await model.write()
+        #expect(model.report?.succeeded == true)
+        #expect(model.report?.keepPlugged == false)
+    }
+
+    @Test func experimentalWarningsCoverTheRisks() {
+        let text = EDIDText.experimentalWarnings.joined(separator: " ")
+        for phrase in ["permanently break", "never been tested", "unplug", "sleep", "not through a hub"] {
+            #expect(text.contains(phrase))
+        }
+    }
+
     // MARK: Errors
 
     nonisolated static let errors: [EDIDWriteError] = [

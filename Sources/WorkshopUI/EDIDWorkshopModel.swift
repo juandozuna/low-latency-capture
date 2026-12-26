@@ -32,6 +32,8 @@ public struct EDIDWriteReport: Equatable {
     public var succeeded: Bool
     public var message: String
     public var restore: EDIDBackup?
+    /// The card's firmware may be damaged, and only stays restorable while it has power.
+    public var keepPlugged = false
 }
 
 @MainActor @Observable public final class EDIDWorkshopModel {
@@ -51,13 +53,25 @@ public struct EDIDWriteReport: Equatable {
     /// Import or export failure.
     public var fileMessage: String?
     public var typedConfirmation = ""
-    public var experimentalEnabled = false
+    /// Drives the service's switch. Off at launch and after every device change.
+    public var experimentalEnabled = false {
+        didSet {
+            guard experimentalEnabled != oldValue else { return }
+            service.allowsExperimentalWrites = experimentalEnabled
+            // A flash card is only read while this is on.
+            if isFlashCard, activity == .idle { startLoading() }
+        }
+    }
     /// The card was unplugged or switched while a write was running.
     public private(set) var deviceChangedDuringWrite = false
 
     @ObservationIgnored private let service: any EDIDService
     @ObservationIgnored private let codec: any EDIDCodec
     @ObservationIgnored private var imported: (name: String, data: Data)?
+    /// A card left in an unknown state by a failed flash write.
+    @ObservationIgnored private var damagedCard: (id: DeviceID, backup: EDIDBackup)?
+    /// The report set aside while its restore is being confirmed.
+    @ObservationIgnored private var heldReport: EDIDWriteReport?
     @ObservationIgnored private var lastBackup: EDIDBackup?
     @ObservationIgnored private var pendingDevice: DeviceDescriptor??
     /// Bumped on every device change so late results are dropped.
@@ -69,6 +83,7 @@ public struct EDIDWriteReport: Equatable {
     public init(service: any EDIDService, codec: any EDIDCodec) {
         self.service = service
         self.codec = codec
+        service.allowsExperimentalWrites = false
         rebuildProposal()
     }
 
@@ -87,6 +102,13 @@ public struct EDIDWriteReport: Equatable {
 
     public var experimentalRisk: String? {
         if case .experimental(_, let risk) = device?.edidSupport { risk } else { nil }
+    }
+
+    public var isFlashCard: Bool {
+        switch device?.edidSupport {
+        case .writable(.ms2130Flash), .experimental(.ms2130Flash, _): true
+        default: false
+        }
     }
 
     public var writeAllowed: Bool {
@@ -138,11 +160,12 @@ public struct EDIDWriteReport: Equatable {
             device = new
             return
         }
+        device = nil
+        experimentalEnabled = false
         device = new
         generation += 1
         resetFlow()
         backups = []
-        experimentalEnabled = false
         lastBackup = nil
         imported = nil
         fileMessage = nil
@@ -172,16 +195,21 @@ public struct EDIDWriteReport: Equatable {
         }
         current = .loading
         let id = loadID, gen = generation
+        let locked = isFlashCard && !experimentalEnabled
         loadTask = Task { [service] in
             let list = await service.backups(for: device)
             guard gen == generation else { return }
             backups = Self.newestFirst(list)
             let result: EDIDCurrentState
-            do {
-                let data = try await service.currentEDID(of: device)
-                result = .loaded(data: data, summary: codec.summarize(data))
-            } catch {
-                result = .failed(EDIDText.message(for: error, during: .read))
+            if locked {
+                result = .failed(EDIDText.locked)
+            } else {
+                do {
+                    let data = try await service.currentEDID(of: device)
+                    result = .loaded(data: data, summary: codec.summarize(data))
+                } catch {
+                    result = .failed(EDIDText.message(for: error, during: .read))
+                }
             }
             guard gen == generation, id == loadID else { return }
             current = result
@@ -286,6 +314,7 @@ public struct EDIDWriteReport: Equatable {
 
     public func requestRestore(_ backup: EDIDBackup) {
         guard canRestore else { return }
+        if report?.keepPlugged == true { heldReport = report }
         report = nil
         problem = nil
         restoreCandidate = backup
@@ -298,6 +327,10 @@ public struct EDIDWriteReport: Equatable {
         restoreCandidate = nil
         typedConfirmation = ""
         step = lastBackup == nil ? .backup : .review
+        if let heldReport {
+            report = heldReport
+            self.heldReport = nil
+        }
     }
 
     /// Leaves a finished or failed write and starts again with a fresh backup.
@@ -314,6 +347,7 @@ public struct EDIDWriteReport: Equatable {
         restoreCandidate = nil
         typedConfirmation = ""
         problem = nil
+        heldReport = nil
         deviceChangedDuringWrite = false
     }
 
@@ -333,6 +367,9 @@ public struct EDIDWriteReport: Equatable {
         var message = EDIDText.success(isRestore: restore != nil)
         var succeeded = true
         var offered: EDIDBackup?
+        var keepPlugged = false
+        let flash = isFlashCard
+        heldReport = nil
         do {
             if let restore {
                 try await service.restore(restore, to: device, typedConfirmation: confirmation, progress: progress)
@@ -341,15 +378,25 @@ public struct EDIDWriteReport: Equatable {
             }
         } catch {
             succeeded = false
-            message = EDIDText.message(for: error, during: restore == nil ? .write : .restore)
+            message = EDIDText.message(for: error, during: restore == nil ? .write : .restore, flash: flash)
             offered = switch error as? EDIDWriteError {
             case .verifyFailed(let backup): backup
             case .transport, nil: restore ?? lastBackup
             default: nil
             }
+            if flash, case .verifyFailed(let backup) = error as? EDIDWriteError {
+                damagedCard = (device.id, backup)
+                keepPlugged = true
+            } else if let damagedCard, damagedCard.id == device.id {
+                // A restore that did not start leaves the card as damaged as before.
+                message = EDIDText.stillDamaged(error)
+                offered = damagedCard.backup
+                keepPlugged = true
+            }
         }
+        if succeeded, damagedCard?.id == device.id { damagedCard = nil }
         report = EDIDWriteReport(deviceID: device.id, deviceName: device.name, isRestore: restore != nil,
-                                 succeeded: succeeded, message: message, restore: offered)
+                                 succeeded: succeeded, message: message, restore: offered, keepPlugged: keepPlugged)
         activity = .idle
         step = .verified
         restoreCandidate = nil
@@ -365,6 +412,10 @@ public struct EDIDWriteReport: Equatable {
         if let pending { self.device = pending }
         if succeeded {
             current = .loaded(data: data, summary: codec.summarize(data))
+            rebuildProposal()
+        } else if keepPlugged {
+            // Reading the whole flash again would only delay the restore.
+            current = .failed("Not read again after the failed write.")
             rebuildProposal()
         } else {
             startLoading()

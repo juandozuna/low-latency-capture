@@ -5,6 +5,16 @@ import Foundation
 enum EDIDText {
     enum Operation { case read, backup, write, restore }
 
+    static let keepPlugged = "Do not unplug the card."
+    static let locked = "Turn on experimental writing to read this card's EDID."
+
+    static let experimentalWarnings = [
+        "Writing may permanently break this card.",
+        "This has never been tested on real hardware.",
+        "Do not unplug the card or let the Mac sleep during the write.",
+        "Connect the card directly to the Mac, not through a hub.",
+    ]
+
     static func success(isRestore: Bool) -> String {
         (isRestore ? "Backup restored and read back." : "EDID written and read back.")
             + " Unplug the card's USB cable and plug it in again, then do the same with the HDMI cable, so the console reads the new EDID."
@@ -15,7 +25,7 @@ enum EDIDText {
         return text.hasSuffix(".") ? text : text + "."
     }
 
-    static func message(for error: any Error, during operation: Operation) -> String {
+    static func message(for error: any Error, during operation: Operation, flash: Bool = false) -> String {
         let writing = operation == .write || operation == .restore
         let safe = "Nothing was written."
         let unsure = "The app cannot tell whether anything was written. Keep the card plugged in and restore the backup. If the card is not listed, unplug it, plug it in again, then restore."
@@ -42,13 +52,29 @@ enum EDIDText {
             return "The card changed after the backup was made. \(safe) Start over to back up the card that is connected now."
         case .verifyFailed(let backup):
             let date = backup.date.formatted(date: .abbreviated, time: .shortened)
-            return "A write was attempted and the card does not hold the expected bytes. Keep the card plugged in and restore the backup from \(date)."
+            guard flash else {
+                return "A write was attempted and the card does not hold the expected bytes. Keep the card plugged in and restore the backup from \(date)."
+            }
+            return "\(keepPlugged) A write was attempted, and the card stopped answering or does not hold the expected bytes. While it has power, its running firmware may still accept a restore. Keep the Mac awake and restore the backup from \(date) now."
         case .confirmationRequired:
             return "The typed confirmation was missing. \(safe) Type WRITE exactly, then try again."
         case .transport(let reason):
             let head = "Communication with the card failed: \(sentence(reason))"
+            // A flash write reports its own failures as `verifyFailed`, so this one came before it.
+            if flash { return "\(head) \(safe)" }
             return writing ? "\(head) \(unsure)" : "\(head) \(safe) Plug the card in again and retry."
         }
+    }
+
+    /// A restore on a damaged card failed before writing. The usual advice to replug would lose the card.
+    static func stillDamaged(_ error: any Error) -> String {
+        let reason = switch error as? EDIDWriteError {
+        case .transport(let text), .notSupported(let text), .backupFailed(let text): sentence(text)
+        case .deviceNotFound: "The card did not answer."
+        case .unstableRead: "Two reads of the card gave different bytes."
+        default: describe(error)
+        }
+        return "\(keepPlugged) The restore did not start: \(reason) Keep the Mac awake and try Restore again."
     }
 
     private static func sentence(_ text: String) -> String {
