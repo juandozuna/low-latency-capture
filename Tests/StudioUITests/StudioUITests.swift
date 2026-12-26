@@ -141,6 +141,9 @@ private func mode(_ width: Int, _ height: Int, _ fps: Double, codec: WireCodec =
     @Test func arrowsStayWithFocusedControls() {
         #expect(resolve(nil, keyCode: KeyCode.upArrow) == .volumeUp)
         #expect(resolve(nil, keyCode: KeyCode.upArrow, context: ShortcutContext(arrowsBelongToControl: true)) == nil)
+        // A list left focused behind fullscreen must not swallow the volume keys.
+        let hidden = ShortcutContext(arrowsBelongToControl: true, isFullScreen: true)
+        #expect(resolve(nil, keyCode: KeyCode.downArrow, context: hidden) == .volumeDown)
     }
 
     @Test func escapeOnlyWhenSomethingCanClose() {

@@ -30,7 +30,8 @@ enum ShortcutResolver {
 
         switch keyCode {
         case KeyCode.upArrow, KeyCode.downArrow:
-            guard !context.arrowsBelongToControl, context.isFullScreen || !context.isWorkshopOpen else { return nil }
+            // In fullscreen the window's controls are hidden, so none of them can be using the arrows.
+            guard context.isFullScreen || !(context.arrowsBelongToControl || context.isWorkshopOpen) else { return nil }
             return keyCode == KeyCode.upArrow ? .volumeUp : .volumeDown
         case KeyCode.escape:
             let closesSomething = context.isFullScreen || context.isWorkshopOpen || context.isInspectorShown
