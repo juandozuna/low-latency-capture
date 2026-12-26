@@ -46,6 +46,10 @@ final class FakeFactory: CaptureSourceFactory, @unchecked Sendable {
     }
 }
 
+final class NullAudioSink: AudioSink {
+    func receive(samples: UnsafePointer<Float>, frames: Int, channels: Int, sampleRate: Double) {}
+}
+
 final class NullSink: FrameSink { func receive(_ frame: CapturedFrame) {} }
 
 @MainActor final class FakePresenter: VideoPresenter {
@@ -68,6 +72,7 @@ final class FakeAudio: AudioEngine, @unchecked Sendable {
         if let startError { throw startError }
     }
     func startExternal(settings: AudioSettings) async throws -> any AudioSink { throw AudioEngineError.formatNotSupported }
+    var externalSink: any AudioSink { NullAudioSink() }
     func update(settings: AudioSettings) async throws { log.add("audio update") }
     func stop() async {}
     func errors() -> AsyncStream<AudioEngineError> { AsyncStream { $0.finish() } }

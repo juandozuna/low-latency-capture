@@ -149,4 +149,13 @@ import Testing
         rig.factory.last?.continuation.yield(.started(inexact))
         #expect(await rig.until { rig.state.video.format == card("a").formats[1] })
     }
+
+    @Test func startsSoundThatAppearsAfterThePicture() async {
+        let rig = Rig()
+        rig.coordinator.launch()
+        rig.catalog.send([card("a", audio: nil)])
+        #expect(await rig.until { rig.state.audioError != nil })
+        rig.catalog.send([card("a")])
+        #expect(await rig.until { rig.log.all.contains("audio card-audio") && rig.state.audioError == nil })
+    }
 }

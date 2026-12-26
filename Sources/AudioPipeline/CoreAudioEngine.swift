@@ -60,6 +60,8 @@ public final class CoreAudioEngine: AudioEngine, @unchecked Sendable {
         }
     }
 
+    public var externalSink: any AudioSink { sink }
+
     public func startExternal(settings: AudioSettings) async throws -> any AudioSink {
         try await perform { engine in
             try engine.begin(Wanted(inputUID: nil, fallbackInputUID: nil, external: true, settings: settings))
@@ -138,6 +140,8 @@ public final class CoreAudioEngine: AudioEngine, @unchecked Sendable {
             try open(new)
         } catch {
             locked { failure = error as? AudioEngineError }
+            // Kept, so a device that comes back restarts the sound. Permission needs the user first.
+            if error as? AudioEngineError != .permissionDenied { wanted = new }
             throw error
         }
         wanted = new

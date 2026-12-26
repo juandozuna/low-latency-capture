@@ -63,6 +63,8 @@ public protocol AudioEngine: AnyObject, Sendable {
     func start(settings: AudioSettings, fallbackInputUID: String?) async throws
     /// Plays from audio pushed into the returned sink (NDI).
     func startExternal(settings: AudioSettings) async throws -> any AudioSink
+    /// Where external audio goes. Always valid: samples are dropped while nothing plays them.
+    var externalSink: any AudioSink { get }
     /// Applies changes live. Only a device or buffer change may interrupt sound.
     func update(settings: AudioSettings) async throws
     func stop() async

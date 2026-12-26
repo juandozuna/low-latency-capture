@@ -93,7 +93,11 @@ import Foundation
         state.isScanning = false
         if let wanted {
             if let same = devices.first(where: { $0.id == wanted.id }) ?? replacement(for: wanted, in: devices) {
-                if case .unplugged = state.phase { connect(same) } else { self.wanted = same }
+                if case .unplugged = state.phase { connect(same) } else {
+                    self.wanted = same
+                    // macOS can list a card's sound a moment after its picture.
+                    if same.audioDeviceUID != wanted.audioDeviceUID, !isAudioRunning { setAudio(state.audio) }
+                }
             } else {
                 unplugged(wanted)
             }
@@ -189,7 +193,8 @@ import Foundation
         }
         do {
             let source = try factory.makeSource(for: device)
-            let audioSink = device.kind == .ndi ? await startExternalAudio() : nil
+            if device.kind == .ndi { await startExternalAudio() }
+            let audioSink = device.kind == .ndi ? audio.externalSink : nil
             guard generation == run else { await audio.stop(); return }
             self.source = source
             listen(to: source, run)
@@ -206,7 +211,10 @@ import Foundation
 
     /// The remembered format when the card still offers it, otherwise the best one.
     static func format(_ remembered: VideoFormat?, for device: DeviceDescriptor) -> VideoFormat? {
-        if let remembered, device.formats.contains(remembered) { return remembered }
+        if let remembered, let same = device.formats.first(where: {
+            $0.width == remembered.width && $0.height == remembered.height && $0.pixelFormat == remembered.pixelFormat
+                && abs($0.frameRate - remembered.frameRate) < 0.02
+        }) { return same }
         // NDI senders decide the format and announce it only once connected, through `.started`.
         if device.kind == .ndi, device.formats.isEmpty {
             return VideoFormat(width: 1920, height: 1080, frameRate: 60, pixelFormat: 0, codec: .ndi)
@@ -272,10 +280,8 @@ import Foundation
         await reportingAudioErrors { try await $0.audio.start(settings: $0.state.audio, fallbackInputUID: device.audioDeviceUID) }
     }
 
-    private func startExternalAudio() async -> (any AudioSink)? {
-        var sink: (any AudioSink)?
-        await reportingAudioErrors { sink = try await $0.audio.startExternal(settings: $0.state.audio) }
-        return sink
+    private func startExternalAudio() async {
+        await reportingAudioErrors { _ = try await $0.audio.startExternal(settings: $0.state.audio) }
     }
 
     /// Sound problems never stop the picture.
@@ -305,7 +311,10 @@ import Foundation
     private func poll(_ tick: Int) {
         let audioStatus = audio.status()
         // Sound came back by itself, for example after a device was plugged in again.
-        if audioStatus.isRunning, !state.audioStatus.isRunning { state.audioError = nil }
+        if audioStatus.isRunning, !state.audioStatus.isRunning {
+            state.audioError = nil
+            isAudioRunning = true
+        }
         if audioStatus != state.audioStatus { state.audioStatus = audioStatus }
         guard tick % 5 == 0 else { return }
         let videoStatus = presenter.status()
@@ -378,6 +387,8 @@ import Foundation
                 await self.reportingAudioErrors { try await $0.audio.update(settings: $0.state.audio) }
             } else if device.kind == .usb {
                 await self.startCardAudio(device)
+            } else {
+                await self.startExternalAudio()
             }
         }
     }
