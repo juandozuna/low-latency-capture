@@ -75,6 +75,8 @@ private struct PreviewWindow: View {
             Text("EDID")
         } statsInspector: {
             Text("Stats")
+        } statsOverlay: {
+            Text("Overlay")
         } workshop: {
             Text("Workshop")
         }

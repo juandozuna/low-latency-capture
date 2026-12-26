@@ -3,12 +3,13 @@ import SwiftUI
 
 /// The main window. `stage` is the video view; it keeps its identity in and out of fullscreen
 /// and is removed only while the workshop is open.
-public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View, Workshop: View>: View {
+public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View, StatsOverlay: View, Workshop: View>: View {
     private let state: StudioState
     @Binding private var isWorkshopOpen: Bool
     private let stage: Stage
     private let edidInspector: EDIDInspector
     private let statsInspector: StatsInspector
+    private let statsOverlay: StatsOverlay
     private let workshop: Workshop
 
     @State private var columns = NavigationSplitViewVisibility.all
@@ -20,12 +21,14 @@ public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View,
                 @ViewBuilder stage: () -> Stage,
                 @ViewBuilder edidInspector: () -> EDIDInspector,
                 @ViewBuilder statsInspector: () -> StatsInspector,
+                @ViewBuilder statsOverlay: () -> StatsOverlay,
                 @ViewBuilder workshop: () -> Workshop) {
         self.state = state
         _isWorkshopOpen = isWorkshopOpen
         self.stage = stage()
         self.edidInspector = edidInspector()
         self.statsInspector = statsInspector()
+        self.statsOverlay = statsOverlay()
         self.workshop = workshop()
     }
 
@@ -39,7 +42,7 @@ public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View,
         } detail: {
             centre
                 .modifier(FullscreenChrome(state: state, revealRequests: revealRequests,
-                                           settings: inspectorPanel, stats: statsInspector))
+                                           settings: inspectorPanel, stats: statsOverlay))
                 .ignoresSafeArea(edges: state.isFullScreen ? .all : [])
                 .navigationTitle(DeviceText.title(device: state.selectedDevice, phase: state.phase))
                 .navigationSubtitle(DeviceText.summary(device: state.selectedDevice, phase: state.phase,

@@ -35,9 +35,6 @@ struct FullscreenChrome<Settings: View, Stats: View>: ViewModifier {
             .overlay(alignment: .topTrailing) {
                 if state.isFullScreen && state.isStatsOverlayVisible {
                     stats
-                        .frame(width: 280, height: 420)
-                        .background(Color(nsColor: .windowBackgroundColor), in: RoundedRectangle(cornerRadius: 10))
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
                         .padding(12)
                 }
             }
