@@ -113,6 +113,9 @@ private struct AboutView: View {
             Divider()
             Text("EDID writing for MS2109 cards uses methods from ms-tools (MIT, Bertold Van den Bergh) and ms21xx-edid (BSD-2-Clause, Simon Peter).")
                 .fixedSize(horizontal: false, vertical: true)
+            if let licenses = Bundle.main.url(forResource: "Licenses", withExtension: "txt") {
+                Button("Show licences") { NSWorkspace.shared.open(licenses) }
+            }
         }
         .font(.callout)
         .padding(24)
