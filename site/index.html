@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Low Latency Capture</title>
+<meta name="description" content="A free Mac app that turns your screen into a game monitor for HDMI capture cards.">
+<meta property="og:title" content="Low Latency Capture">
+<meta property="og:description" content="Use your Mac as a game monitor for HDMI capture cards.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://juandozuna.github.io/low-latency-capture/img/og.png">
+<link rel="icon" href="img/icon.png">
+<link rel="icon" sizes="16x16" href="img/favicon-16.png">
+<link rel="icon" sizes="32x32" href="img/favicon-32.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="display.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="w">
+<header class="top"><span class="brand"><img src="img/icon.png" alt="">Low Latency Capture</span>
+<nav aria-label="Page"><a href="#cards">Cards</a><a href="#install">Install</a><a href="https://github.com/juandozuna/low-latency-capture">Source <span aria-hidden="true">↗</span></a></nav></header>
+
+<main id="main">
+<div class="hero">
+<div class="intro">
+<h1>Your Mac is the <em>game monitor.</em></h1>
+<p class="lead">Plug a console into an HDMI capture card, open the app and play fullscreen. Picture and sound arrive with as little added delay as the Mac allows.</p>
+<div class="cta"><a class="btn" href="https://github.com/juandozuna/low-latency-capture/releases/download/v0.1.0-beta.1/Low-Latency-Capture-0.1.0.dmg"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>Download the beta for Mac</a>
+<p class="fine">Free and open source. macOS 14 or later.</p></div>
+<p class="fine">This beta isn't signed with an Apple certificate yet, so macOS asks you to <a href="#install">allow it once</a>.</p>
+</div>
+<div class="art" aria-hidden="true">
+<picture><source type="image/webp" srcset="img/display-720.webp 720w, img/display-1240.webp 1240w" sizes="(max-width: 840px) 100vw, 63vw"><img width="1240" height="856" src="img/display.png" alt=""></picture>
+<canvas></canvas>
+</div>
+</div>
+<figure class="shot"><picture><source type="image/webp" srcset="img/window-720.webp 720w, img/window-1440.webp 1440w, img/window-2400.webp 2400w" sizes="(max-width: 1240px) 90vw, 1160px"><img src="img/window.png" width="2400" height="1433" alt="The app window: devices on the left, the game in the middle, picture settings on the right."></picture><figcaption>The app with a real USB capture card connected. The game picture is a demo image.</figcaption></figure>
+
+<section id="delay"><h2>What the app adds to the delay</h2>
+<p>Every frame is drawn as soon as it arrives. When a newer frame is ready, the older one is dropped, so delay can't pile up during a long session.</p>
+<div class="t"><table><thead><tr><th>Path</th><th>Added delay</th><th>Notes</th></tr></thead><tbody>
+<tr><th>Picture, fullscreen</th><td class="num">about 4 ms</td><td>From the frame reaching the app to it being shown.</td></tr>
+<tr><th>Picture, in a window</th><td class="num">10 to 35 ms</td><td>macOS composites the window first.</td></tr>
+<tr><th>Sound</th><td class="num">about 15 ms</td><td>Includes both audio device buffers. No dropouts in a 19-minute run.</td></tr>
+</tbody></table></div>
+<p class="fine" >Measured on an M4 Max MacBook Pro with one USB card at 1080p60. Your card adds its own delay before the app sees the frame, and no software can remove that.</p></section>
+
+<section><h2>Built for playing, not recording</h2>
+<div class="feats">
+<div><h3>Only the game in fullscreen</h3><p>Move the mouse for a small control bar. It leaves after two seconds.</p></div>
+<div><h3>Fastest or smoothest</h3><p>Show frames the moment they arrive, or sync them to the display. The app warns you when 60 fps won't fit your refresh rate evenly.</p></div>
+<div><h3>The card's own sound</h3><p>HDMI sound is found and paired for you. Supports stereo, 5.1 and 7.1, plus Dolby Digital when the card passes it through unchanged.</p></div>
+<div><h3>What your card really does</h3><p>See the true USB speed and the format on the cable. Many cards sold as “USB 3.0” connect at USB 2 speed.</p></div>
+<div><h3>Settings per card</h3><p>Resolution, scaling, crop, aspect, colour range and picture controls. Save them as profiles.</p></div>
+<div><h3>EDID workshop</h3><p>Build, check and export the EDID that tells a console which modes to send. Writing works on a few chips only.</p></div>
+</div>
+<div class="pair"><figure><picture><source type="image/webp" srcset="img/audio-720.webp 720w, img/audio-1440.webp 1440w, img/audio-2400.webp 2400w" sizes="(max-width: 700px) 90vw, 560px"><img src="img/audio.png" width="2400" height="1433" loading="lazy" alt="Audio settings with output, buffer size and level meters."></picture><figcaption>Sound settings and live meters</figcaption></figure>
+<figure><picture><source type="image/webp" srcset="img/edid-720.webp 720w, img/edid-1440.webp 1440w, img/edid-2400.webp 2400w" sizes="(max-width: 700px) 90vw, 560px"><img src="img/edid.png" width="2400" height="1433" loading="lazy" alt="The EDID workshop with a preset, its checks and the export button."></picture><figcaption>EDID workshop</figcaption></figure></div></section>
+
+<section id="cards"><h2>Will my card work?</h2>
+<p>USB cards that show up as a camera on your Mac should work. This beta has been tested on one card, so please <a href="https://github.com/juandozuna/low-latency-capture/issues">report how yours does</a>.</p>
+<div class="t"><table><thead><tr><th>Hardware</th><th>Status</th></tr></thead><tbody>
+<tr><th>Generic “USB3.0 HD Video Capture”<br><code>eba4:7588</code></th><td>Tested. 1080p60 picture and stereo sound.</td></tr>
+<tr><th>Other USB cards that act as a camera</th><td>Should work, not tested.</td></tr>
+<tr><th>5.1, 7.1 and Dolby Digital</th><td>Tested with recorded and simulated signals only. The card must support it.</td></tr>
+<tr><th>NDI® sources</th><td>Not in this download. You can build it from source with the NDI SDK. Not tested.</td></tr>
+<tr><th>EDID writing, MS2109</th><td>Built with automatic backup and restore. Not tested on a real card.</td></tr>
+<tr><th>EDID writing, MS2130</th><td>Off by default. <strong>It can permanently break the card</strong>, and has never been tried on a real one.</td></tr>
+<tr><th>Intel Macs</th><td>Included in the download, not tested.</td></tr>
+</tbody></table></div></section>
+
+<section id="install"><h2>Install</h2><div>
+<ol>
+<li>Open the downloaded file and drag the app into Applications.</li>
+<li>Open the app. macOS says it can't check it. Choose <strong>Done</strong>.</li>
+<li>Go to <strong>System Settings, Privacy &amp; Security</strong>, scroll down and choose <strong>Open Anyway</strong>.</li>
+<li>Allow camera and microphone access. macOS treats a capture card as a camera, and its sound as a microphone.</li>
+</ol>
+<div class="note"><p>Only do this if you trust the download. You can compare its SHA-256 with the one on the <a href="https://github.com/juandozuna/low-latency-capture/releases">release page</a>, or build the app yourself from the source.</p><p><code>bf3ffb39a6d32843bf46579590ffca680dde6ad3de650ce2aced66480e6f6537</code></p></div></div></section>
+
+<section class="questions"><h2>Questions</h2><div>
+<details><summary>The picture is black. What now?</summary><p>Check the HDMI cable, then turn off HDCP on the console. PlayStation has this under Settings, System, HDMI. The app can't get around HDCP.</p></details>
+<details><summary>The picture freezes but the sound keeps going.</summary><p>The card has stopped sending usable video. Unplug its USB cable for a few seconds, and connect it straight to the Mac instead of through a hub.</p></details>
+<details><summary>Does the app send anything over the internet?</summary><p>It has no accounts, analytics or update checks. The picture and sound stay on your Mac.</p></details>
+<details><summary>Can it record or stream?</summary><p>No. Use OBS for that.</p></details>
+<details><summary>Is there a Windows version?</summary><p>Not yet. It is planned.</p></details></div></section>
+</main>
+</div>
+<footer><div class="w"><p>MIT licence. <a href="https://github.com/juandozuna/low-latency-capture">Source code on GitHub</a></p>
+<p>NDI® is a registered trademark of Vizrt NDI AB. <a href="https://ndi.video/">ndi.video</a>. Dolby and other names belong to their owners. This project is not affiliated with any of them, or with any card maker.</p></div></footer>
+</body>
+</html>
