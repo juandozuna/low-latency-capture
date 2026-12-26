@@ -16,7 +16,7 @@ let package = Package(
     products: [
         .library(name: "CaptureKit", targets: [
             "CaptureContracts", "CoreBridge", "DeviceDiscovery", "VideoPipeline",
-            "AudioPipeline", "EDIDDevices", "NDIBridge", "StudioUI", "WorkshopUI",
+            "AudioPipeline", "EDIDDevices", "NDIBridge", "StudioUI", "WorkshopUI", "CaptureSessionKit",
         ]),
     ],
     targets: [
@@ -34,6 +34,7 @@ let package = Package(
     + module("EDIDDevices", ["LLCCore", "CoreBridge"])
     + module("NDIBridge", ["CNDI"])
     + module("StudioUI")
-    + module("WorkshopUI"),
+    + module("WorkshopUI")
+    + module("CaptureSessionKit"),
     cxxLanguageStandard: .cxx20
 )

@@ -54,6 +54,8 @@ public enum LatencyTestState: Sendable, Equatable { case idle, running, done(Lat
     /// Oldest first, about 60 seconds.
     public var stats: [StatsSample] = []
     public var latencyTest: LatencyTestState = .idle
+    /// One-off problem the user should know about, for example settings that could not be saved.
+    public var notice: String?
     @ObservationIgnored public weak var actions: (any StudioActions)?
     public init() {}
 
