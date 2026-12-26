@@ -82,7 +82,11 @@ public struct EDIDWorkshopView: View {
             }
         case .experimental(_, let risk):
             Section("Experimental writing") {
-                Notice(.error, "A bad write can brick this card permanently. \(risk)")
+                Notice(.error, risk)
+                ForEach(EDIDText.experimentalWarnings, id: \.self) { Notice(.warning, $0) }
+                Text("While this is off, the app does not touch the card's memory. Reading and writing all of it can take several minutes.")
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
                 Toggle("Enable experimental EDID writing", isOn: $model.experimentalEnabled)
                     .toggleStyle(.switch)
                     .disabled(model.activity != .idle || model.step != .backup)
@@ -139,6 +143,7 @@ public struct EDIDWorkshopView: View {
         }
         Notice(.warning, "Do not unplug the card or quit the app while writing.")
         if model.experimentalRisk != nil {
+            ForEach(EDIDText.experimentalWarnings, id: \.self) { Notice(.warning, $0) }
             Text("This card can be bricked. Type WRITE to continue.")
             TextField("Type WRITE", text: $model.typedConfirmation)
                 .autocorrectionDisabled()
@@ -159,13 +164,14 @@ public struct EDIDWorkshopView: View {
             }
             .accessibilityLabel("Write progress")
             .accessibilityValue(progress.formatted(.percent.precision(.fractionLength(0))))
-            Notice(.warning, "Do not unplug the card.")
+            Notice(.warning, model.isFlashCard ? "Do not unplug the card or let the Mac sleep." : EDIDText.keepPlugged)
         }
     }
 
     private func reportSection(_ report: EDIDWriteReport) -> some View {
-        Section(report.succeeded ? (report.isRestore ? "Backup restored" : "EDID written")
-                                 : (report.isRestore ? "Restore failed" : "Write failed")) {
+        Section(report.keepPlugged ? "Do not unplug the card"
+                    : report.succeeded ? (report.isRestore ? "Backup restored" : "EDID written")
+                                       : (report.isRestore ? "Restore failed" : "Write failed")) {
             Notice(report.succeeded ? .ok : .error, report.message)
             LabeledContent("Card", value: report.deviceName)
             HStack {
@@ -174,7 +180,10 @@ public struct EDIDWorkshopView: View {
                         .buttonStyle(.borderedProminent)
                         .disabled(!model.canRestoreFromReport)
                 }
-                Button(report.succeeded ? "Make another change" : "Start over") { model.startOver() }
+                // Restore is the only action offered while it can still save the card.
+                if !(report.keepPlugged && model.canRestoreFromReport) {
+                    Button(report.succeeded ? "Make another change" : "Start over") { model.startOver() }
+                }
             }
             if report.restore != nil, !model.canRestoreFromReport {
                 Text("To restore, plug \(report.deviceName) in again and, for an experimental card, enable writing.")

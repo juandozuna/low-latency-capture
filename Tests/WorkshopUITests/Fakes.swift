@@ -26,6 +26,8 @@ actor Gate {
 }
 
 final class FakeService: EDIDService, @unchecked Sendable {
+    var allowsExperimentalWrites = false
+    private(set) var reads = 0
     var card = Data([1, 1, 0, 0])
     var saved: [EDIDBackup] = []
     var readError: (any Error)?
@@ -45,6 +47,7 @@ final class FakeService: EDIDService, @unchecked Sendable {
     }
 
     func currentEDID(of device: DeviceDescriptor) async throws -> Data {
+        reads += 1
         let data = card
         await readGate?.wait()
         if let readError { throw readError }

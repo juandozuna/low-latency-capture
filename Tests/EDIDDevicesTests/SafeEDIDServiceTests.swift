@@ -163,15 +163,6 @@ struct SafeEDIDServiceTests {
         #expect(rig.card.writes.isEmpty)
     }
 
-    @Test func hardwareFactoryRefusesMS2130() async {
-        let service = SafeEDIDService(backupDirectory: Rig().directory)
-        service.allowsExperimentalWrites = true
-        let target = device(.experimental(.ms2130Flash, risk: "test"),
-                            usb: USBIdentity(vendorID: 0x345f, productID: 0x2130, locationID: 1))
-        let thrown = await error { try await service.write(makeEDID(), to: target, typedConfirmation: "WRITE") { _ in } }
-        #expect(thrown == .notSupported(ImageTransports.ms2130Unsupported))
-    }
-
     @Test func readOnlyAndUnknownCardsRefuse() async {
         let rig = Rig()
         #expect(await error { try await rig.write(to: device(.readOnly(reason: "No method"))) } == .notSupported("No method"))

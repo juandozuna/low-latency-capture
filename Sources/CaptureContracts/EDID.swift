@@ -82,6 +82,8 @@ public enum EDIDWriteError: Error, Sendable, Equatable {
 }
 
 public protocol EDIDService: AnyObject, Sendable {
+    /// Off by default. Experimental methods need it on as well as the typed confirmation.
+    var allowsExperimentalWrites: Bool { get set }
     func currentEDID(of device: DeviceDescriptor) async throws -> Data
     func backups(for device: DeviceDescriptor) async -> [EDIDBackup]
     func backUp(_ device: DeviceDescriptor) async throws -> EDIDBackup
