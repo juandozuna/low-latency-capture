@@ -89,6 +89,8 @@ void begin_burst(llc_iec61937_scanner &s, uint16_t pd) {
         return;
     }
     if (!lookup(data_type, s.type)) return;
+    // The MPEG sync is short, so also require the unused Pc bits to be clear.
+    if (s.type.check == Check::Mpeg && (s.pc & 0xffe0)) return;
     const uint32_t bytes = s.type.length_in_bytes ? pd : (uint32_t{pd} + 7) / 8;
     if (bytes < sync_bytes(s.type.check) || bytes > s.type.max_bytes) return;
     s.length = bytes;

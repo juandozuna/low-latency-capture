@@ -92,8 +92,9 @@ public struct CoreEDIDCodec: EDIDCodec {
     }
 
     private static func describe(_ mode: llc_video_mode) -> String {
+        // CVT 1440p60 runs at 59.95 Hz and reads as 60; 59.94 stays 59.94.
         let rounded = mode.refresh_hz.rounded()
-        let rate = abs(mode.refresh_hz - rounded) < 0.05 ? String(Int(rounded)) : String(format: "%.2f", mode.refresh_hz)
+        let rate = abs(mode.refresh_hz - rounded) < 0.055 ? String(Int(rounded)) : String(format: "%.2f", mode.refresh_hz)
         return "\(mode.width) x \(mode.height)\(mode.interlaced ? " interlaced" : "") at \(rate) Hz"
     }
 
