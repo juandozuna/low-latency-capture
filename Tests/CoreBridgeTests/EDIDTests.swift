@@ -81,6 +81,15 @@ struct EDIDBuildTests {
         #expect(info.block_count == 2)
     }
 
+    /// Without these flags edid-decode rejects the EDID and sources may crop the picture or guess the colour range.
+    @Test(arguments: EDIDPreset.allCases)
+    func declaresRangeAndUnderscan(preset: EDIDPreset) throws {
+        let data = try built(preset)
+        #expect(data[24] & 0x04 != 0)
+        #expect(data[131] & 0x80 != 0)
+        #expect(contains(data, [0xe2, 0x00, 0x4a]))
+    }
+
     @Test func uses4K60Signalling() throws {
         let data = try built(.p2160at60)
         // HF-VSDB, version 1, 600 MHz, SCDC present.

@@ -489,7 +489,7 @@ extern "C" llc_status llc_edid_build(const llc_edid_spec *spec, uint8_t *out, si
     base[21] = 53;
     base[22] = 30;
     base[23] = 120;  // gamma 2.2
-    base[24] = 0x0a; // RGB colour, first descriptor is preferred
+    base[24] = 0x0e; // RGB colour, sRGB, first descriptor is preferred
     constexpr uint8_t srgb[10] = {0xee, 0x91, 0xa3, 0x54, 0x4c, 0x99, 0x26, 0x0f, 0x50, 0x54};
     std::memcpy(base + 25, srgb, sizeof srgb);
     base[35] = 0x20; // 640x480p60
@@ -522,7 +522,7 @@ extern "C" llc_status llc_edid_build(const llc_edid_spec *spec, uint8_t *out, si
     uint8_t *ext = edid + kBlock;
     ext[0] = 0x02;
     ext[1] = 0x03;
-    ext[3] = 0x01 | (spec->audio_count ? 0x40 : 0); // one native DTD, basic audio
+    ext[3] = 0x81 | (spec->audio_count ? 0x40 : 0); // shows the whole picture, one native DTD, basic audio
     BlockWriter writer{ext};
 
     uint8_t svds[31];
@@ -559,6 +559,9 @@ extern "C" llc_status llc_edid_build(const llc_edid_spec *spec, uint8_t *out, si
         const uint8_t forum[7] = {0xd8, 0x5d, 0xc4, 0x01, 120, 0x80, 0x00}; // 600 MHz, the HDMI 2.0 ceiling
         writer.add(3, forum, sizeof forum);
     }
+    // Video capability: every format is shown whole, and the source may choose the RGB range.
+    const uint8_t capability[2] = {0x00, 0x4a};
+    writer.add(7, capability, sizeof capability);
     if (writer.overflow) return LLC_ERR_UNSUPPORTED;
     ext[2] = static_cast<uint8_t>(writer.at);
 
