@@ -16,6 +16,7 @@ import WorkshopUI
     let workshop: EDIDWorkshopModel
     private let system: MacSystemServices
     private let coordinator: CaptureCoordinator
+    private static let frameName = "MainWindow"
     private weak var window: NSWindow?
     private var observers: [any NSObjectProtocol] = []
     private var awake: (any NSObjectProtocol)?
@@ -48,6 +49,13 @@ import WorkshopUI
         self.window = window
         system.window = window
         window.collectionBehavior.insert(.fullScreenPrimary)
+        window.contentMinSize = NSSize(width: 960, height: 600)
+        // SwiftUI opens the window as tall as the screen. Later launches restore the user's own size.
+        if !window.setFrameUsingName(Self.frameName) {
+            window.setContentSize(NSSize(width: 1440, height: 860))
+            window.center()
+        }
+        window.setFrameAutosaveName(Self.frameName)
         observe(NSWindow.willEnterFullScreenNotification, window) { $0.state.isFullScreen = true }
         observe(NSWindow.willExitFullScreenNotification, window) { $0.state.isFullScreen = false }
         observe(NSWindow.didChangeScreenNotification, window) { $0.updateDisplays() }
