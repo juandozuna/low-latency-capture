@@ -25,6 +25,7 @@ struct Sidebar: View {
                 } else if state.devices.isEmpty {
                     Text("No devices found.").foregroundStyle(.secondary)
                 }
+                if let note = state.sourcesNote { Text(note).font(.caption).foregroundStyle(.secondary) }
             } header: {
                 HStack {
                     Text("Devices")

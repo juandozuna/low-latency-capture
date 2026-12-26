@@ -37,6 +37,7 @@ import WorkshopUI
             store: ProfileStore(url: folder.appendingPathComponent("Settings.json")),
             system: system,
             latencyProbe: tester.probe)
+        if case .missing = NDICatalog.runtimeStatus { state.sourcesNote = "NDI is off: its library is not installed." }
         coordinator.launch()
         observe(NSApplication.didChangeScreenParametersNotification) { $0.updateDisplays() }
         updateDisplays()

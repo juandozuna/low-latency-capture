@@ -35,7 +35,7 @@ import VideoPipeline
     }
 
     func runLatencyTest(on displayID: UInt32, samples: Int) async throws -> LatencyResult {
-        guard let screen = NSScreen.screens.first(where: { $0.displayID == displayID }) else { throw LatencyTestError.flashNotSeen }
+        guard let screen = NSScreen.screens.first(where: { $0.displayID == displayID }) else { throw LatencyTestError.displayNotFound }
         return try await tester.run(on: screen, samples: samples)
     }
 }
