@@ -159,10 +159,13 @@ function start() {
     previous=now;
     x+=(dx-x)*.075;
     y+=(dy-y)*.075;
+    paint();
+    canvas.classList.add('live');
+  }
+  function paint() {
     gl.uniform1f(clock,time);
     gl.uniform2f(tilt,x,y);
     gl.drawArrays(gl.TRIANGLES,0,3);
-    canvas.classList.add('live');
   }
   function sync() {
     cancelAnimationFrame(frame);
@@ -171,9 +174,11 @@ function start() {
   }
   new ResizeObserver(() => {
     const w=Math.min(1240,Math.round(canvas.clientWidth*Math.min(devicePixelRatio,1.75)));
+    if (w===canvas.width) return;
     canvas.width=w;
     canvas.height=Math.round(w*49/71);
     gl.viewport(0,0,w,canvas.height);
+    if (ready) paint(); // resizing clears the canvas to black
   }).observe(canvas);
   new IntersectionObserver(([entry]) => { visible=entry.isIntersecting; sync(); }).observe(canvas);
   document.addEventListener('visibilitychange',sync);
