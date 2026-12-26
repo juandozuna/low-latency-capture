@@ -40,7 +40,7 @@ vec3 beam(vec3 p) {
   float h=.09+spread*.94;
   float r=length(q/vec2(h*1.73,h));
   float band=q.y/h;
-  float pulse=.82+.18*cos(p.z*4.-time*1.6);
+  float pulse=.86+.14*cos(p.z*4.-time*1.6);
   float shafts=pow(.5+.5*cos(band*24.),12.);
   return mix(gold,rose,min(1.,abs(band)*.65))*pulse*
     (exp(-2.*r*r)*(.33+shafts*.38)+exp(-18.*r*r)*.6);
@@ -60,10 +60,10 @@ void main(){
   float s=clamp((xy.x+3.55)*.27,0.,1.);
   for(int i=0;i<18;i++){
     float n=hash(vec2(float(i),7.));
-    float y=(n-.5)*(.38+1.62*s);
+    float y=(n-.5)*(.23+1.76*s);
     float d=abs(xy.y-y);
-    float streak=fract(s*.68-time*.095+n*8.);
-    col+=mix(rose,gold,n)*s*(.14+pow(streak,5.))*
+    float streak=.5+.5*cos(s*5.-time*.85+n*46.);
+    col+=mix(rose,gold,n)*s*(1.-smoothstep(.38,.8,s))*(.18+pow(streak,5.))*
       (exp(-d*230.)+glow(d,.007)*.68);
   }
   for(int i=0;i<3;i++){
@@ -75,7 +75,7 @@ void main(){
       (.54+.3*sin(time+n*50.));
   }
 
-  float angle=.62+.055*sin(time*.29)+tilt.x*.095;
+  float angle=.62+.04*sin(time*.29)+tilt.x*.095;
   mat2 local=rotate(-angle);
   vec3 dir=ray;
   dir.xz=local*ray.xz;
