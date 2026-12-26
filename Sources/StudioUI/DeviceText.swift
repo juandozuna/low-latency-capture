@@ -160,3 +160,13 @@ extension DeviceText {
         }
     }
 }
+
+extension DeviceText {
+    /// Sound over the same HDMI cable proves the signal is there, so the card's video side is stuck.
+    static func noPictureAdvice(device: DeviceDescriptor?, audio: AudioStatus) -> String {
+        if device?.kind == .usb, audio.isRunning, audio.peaks.contains(where: { $0 > 0.001 }) {
+            return "Sound still arrives, so the HDMI signal is fine and the card has stopped sending usable video. If it does not come back, unplug the card’s USB cable for a few seconds. If this keeps happening, connect the card straight to the Mac instead of through a hub."
+        }
+        return "Check that the console is on and the HDMI cable is in the card’s input. If it stays black, turn off HDCP on the console. The app cannot tell a missing signal from HDCP."
+    }
+}

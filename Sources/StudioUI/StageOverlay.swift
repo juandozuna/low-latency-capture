@@ -32,8 +32,8 @@ struct StageOverlay: View {
             StageCard(symbol: "cable.connector", title: "Connecting", message: "Opening the capture device.", isBusy: true)
         case .noPicture:
             StageCard(symbol: "tv", title: "No picture",
-                      message: "Check that the console is on and the HDMI cable is in the card’s input. If it stays black, turn off HDCP on the console. The app cannot tell a missing signal from HDCP.",
-                      primary: StageAction(title: "Rescan") { state.actions?.rescan() })
+                      message: DeviceText.noPictureAdvice(device: state.selectedDevice, audio: state.audioStatus),
+                      primary: StageAction(title: "Restart picture") { state.actions?.retry() })
         case .unplugged(let name):
             StageCard(symbol: "cable.connector.slash", title: "Card unplugged",
                       message: "Plug \(name) back in. The picture resumes by itself.", isBusy: true)
