@@ -118,12 +118,15 @@ final class AudioSession: @unchecked Sendable {
         procs = []
         decodeThread?.stop()
         decodeThread = nil
-        for restore in restores {
-            do { try restore.device.setBufferFrames(restore.frames) } catch {
-                if isAlive(restore.device.id) { callbacks.failed(asAudioError(error)) }
-            }
-        }
+        restores.forEach(putBack)
         restores = []
+    }
+
+    /// Separate from `close()`: inlined there, it crashes the Swift 6.4 optimiser.
+    @inline(never) private func putBack(_ restore: (device: HALDevice, frames: Int)) {
+        do { try restore.device.setBufferFrames(restore.frames) } catch {
+            if isAlive(restore.device.id) { callbacks.failed(asAudioError(error)) }
+        }
     }
 
     func status() -> AudioStatus {
