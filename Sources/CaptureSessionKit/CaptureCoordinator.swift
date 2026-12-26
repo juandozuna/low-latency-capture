@@ -43,7 +43,9 @@ import Foundation
 
     public func launch() {
         do { try store.load() } catch {
-            state.notice = "Saved settings could not be read, so defaults are in use. The old file was kept."
+            state.notice = error as? ProfileStoreError == .damaged
+                ? "The saved settings were damaged, so defaults are in use. The old file was kept next to the new one."
+                : "The saved settings could not be read, so defaults are in use. Changes are not saved until the app is reopened, to protect the old file."
         }
         state.microphonePermission = system.permission(.microphone)
         state.isScanning = true
@@ -177,6 +179,9 @@ import Foundation
             state.phase = .failed(message: "\(device.name) did not report any video format. Unplug it and plug it back in.")
             return
         }
+        if let remembered = state.video.format, remembered != format, device.kind == .usb {
+            state.notice = "\(device.name) does not offer \(remembered.shortName) any more, so \(format.shortName) is in use."
+        }
         state.video.format = format
         guard let factory = factories[device.kind] else {
             state.phase = .failed(message: "This kind of device is not supported.")
@@ -216,7 +221,7 @@ import Foundation
         case .deviceBusy: .failed(message: "Another app is using this device. Close it there, then choose Retry.")
         case .formatNotSupported: .failed(message: "The device refused this format. Choose another resolution or frame rate.")
         case .runtimeMissing(let name): .failed(message: "\(name) is not installed, so this source can't be opened.")
-        case .system(let detail): .failed(message: "The device could not be opened. macOS said: \(detail)")
+        case .system(let detail): .failed(message: "The device could not be opened. \(detail)")
         case nil: .failed(message: "The device could not be opened. macOS said: \(error.localizedDescription)")
         }
     }
@@ -290,7 +295,7 @@ import Foundation
         case .permissionDenied: "macOS is blocking the card's sound. Allow the microphone for this app in System Settings."
         case .deviceNotFound: "The chosen audio device is not connected. Choose another one in the Audio tab."
         case .formatNotSupported: "The audio device uses a format this app can't play."
-        case .system(let operation, let status): "Sound stopped while trying to \(operation) (macOS error \(status))."
+        case .system(let operation, let status): "Sound stopped: the app could not \(operation) (error \(status)). Choose another audio device, or unplug the card and plug it back in."
         case nil: "Sound could not start. macOS said: \(error.localizedDescription)"
         }
     }
@@ -303,7 +308,13 @@ import Foundation
         if audioStatus.isRunning, !state.audioStatus.isRunning { state.audioError = nil }
         if audioStatus != state.audioStatus { state.audioStatus = audioStatus }
         guard tick % 5 == 0 else { return }
-        state.stats.append(StatsSample(time: Date(), video: presenter.status(), audio: audioStatus))
+        let videoStatus = presenter.status()
+        if let problem = videoStatus.problem, state.phase == .playing {
+            state.phase = .failed(message: "The picture could not be drawn. \(problem)")
+            generation += 1
+            enqueue { await $0.stopEngines() }
+        }
+        state.stats.append(StatsSample(time: Date(), video: videoStatus, audio: audioStatus))
         if state.stats.count > 120 { state.stats.removeFirst(state.stats.count - 120) }
     }
 
@@ -434,6 +445,8 @@ import Foundation
                 switch error {
                 case LatencyTestError.flashNotSeen:
                     state.latencyTest = .failed("The flash never came back. Check that this display's HDMI signal goes into the card.")
+                case LatencyTestError.displayNotFound:
+                    state.latencyTest = .failed("The chosen display is no longer connected. Choose another one and run the test again.")
                 case LatencyTestError.cancelled, is CancellationError: state.latencyTest = .idle
                 default: state.latencyTest = .failed("The test stopped. macOS said: \(error.localizedDescription)")
                 }

@@ -10,23 +10,34 @@ public struct DeviceRecord: Codable, Sendable, Equatable {
     public init() {}
 }
 
+public enum ProfileStoreError: Error { case unreadable, damaged }
+
 /// Settings per device, in one JSON file.
 @MainActor public final class ProfileStore {
     private struct Contents: Codable { var lastDevice: String?; var records: [String: DeviceRecord] = [:] }
 
     private let url: URL
     private var contents = Contents()
+    /// Set when an existing file could not be read. Writing would wipe settings that may be fine.
+    private var isLocked = false
 
     public init(url: URL) { self.url = url }
 
     /// A missing file is a normal first launch. A damaged one is moved aside, never overwritten.
     public func load() throws {
         guard FileManager.default.fileExists(atPath: url.path) else { return }
-        let data = try Data(contentsOf: url)
+        let data: Data
+        do { data = try Data(contentsOf: url) } catch {
+            isLocked = true
+            throw ProfileStoreError.unreadable
+        }
         do { contents = try JSONDecoder().decode(Contents.self, from: data) } catch {
             let aside = url.deletingPathExtension().appendingPathExtension("damaged-\(Int(Date().timeIntervalSince1970)).json")
-            try FileManager.default.moveItem(at: url, to: aside)
-            throw error
+            do { try FileManager.default.moveItem(at: url, to: aside) } catch {
+                isLocked = true
+                throw ProfileStoreError.unreadable
+            }
+            throw ProfileStoreError.damaged
         }
     }
 
@@ -36,6 +47,7 @@ public struct DeviceRecord: Codable, Sendable, Equatable {
     public func save(_ record: DeviceRecord, for key: String) throws {
         contents.records[key] = record
         contents.lastDevice = key
+        guard !isLocked else { return }
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
