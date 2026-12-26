@@ -31,7 +31,10 @@ final class USBCaptureSource: CaptureSource, @unchecked Sendable {
         (events, eventSink) = AsyncStream.makeStream(of: CaptureEvent.self)
     }
 
-    deinit { eventSink.finish() }
+    deinit {
+        observers.forEach(NotificationCenter.default.removeObserver)
+        eventSink.finish()
+    }
 
     /// Audio is ignored: USB cards expose it as a separate Core Audio device.
     func start(format: VideoFormat, video: any FrameSink, audio: (any AudioSink)?) async throws {
@@ -74,7 +77,7 @@ final class USBCaptureSource: CaptureSource, @unchecked Sendable {
         session.beginConfiguration()
         guard session.canAddInput(input), session.canAddOutput(output) else {
             session.commitConfiguration()
-            throw CaptureError.deviceBusy
+            throw CaptureError.system("The capture session rejected the device.")
         }
         session.addInput(input)
         session.addOutput(output)
