@@ -1,0 +1,41 @@
+name: LowLatencyCapture
+options:
+  bundleIdPrefix: com.juandozuna
+  deploymentTarget: { macOS: "14.0" }
+packages:
+  CaptureKit: { path: . }
+targets:
+  LowLatencyCapture:
+    type: application
+    platform: macOS
+    sources: [App]
+    dependencies:
+      - package: CaptureKit
+        product: CaptureKit
+    settings:
+      base:
+        PRODUCT_NAME: Low Latency Capture
+        PRODUCT_BUNDLE_IDENTIFIER: com.juandozuna.lowlatencycapture
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.0"
+        ENABLE_HARDENED_RUNTIME: YES
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: "-"
+    info:
+      path: App/Info.plist
+      properties:
+        LSApplicationCategoryType: public.app-category.video
+        NSCameraUsageDescription: Shows the picture from your capture card. macOS treats capture cards as cameras.
+        NSMicrophoneUsageDescription: Plays the HDMI sound from your capture card. macOS treats that sound as a microphone.
+        NSLocalNetworkUsageDescription: Finds NDI video sources on your network.
+        NSBonjourServices: [_ndi._tcp]
+    entitlements:
+      path: App/LowLatencyCapture.entitlements
+      properties:
+        com.apple.security.device.camera: true
+        com.apple.security.device.audio-input: true
+    postBuildScripts:
+      - name: Embed NDI when available
+        script: "\"$SRCROOT/scripts/embed-ndi.sh\""
+        basedOnDependencyAnalysis: false
