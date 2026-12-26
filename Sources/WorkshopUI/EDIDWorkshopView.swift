@@ -61,7 +61,7 @@ public struct EDIDWorkshopView: View {
                 EncoderSection(url: url, openPage: openEncoderPage)
             } else {
                 accessSection(device)
-                if model.writeAllowed { flowSection(device) }
+                if model.writeAllowed, model.report == nil || model.report?.deviceID == device.id { flowSection(device) }
                 if model.canChangeProposal { proposalSection }
                 currentSection
                 backupsSection
@@ -172,9 +172,13 @@ public struct EDIDWorkshopView: View {
                 if let backup = report.restore {
                     Button("Restore backup") { model.requestRestore(backup) }
                         .buttonStyle(.borderedProminent)
-                        .disabled(!model.canRestore || model.device?.id != report.deviceID)
+                        .disabled(!model.canRestoreFromReport)
                 }
                 Button(report.succeeded ? "Make another change" : "Start over") { model.startOver() }
+            }
+            if report.restore != nil, !model.canRestoreFromReport {
+                Text("To restore, plug \(report.deviceName) in again and, for an experimental card, enable writing.")
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -198,7 +202,11 @@ public struct EDIDWorkshopView: View {
             if let message = model.fileMessage { Notice(.error, message) }
             if let proposal = model.proposal {
                 EDIDIssueRows(issues: proposal.summary.issues)
-                DiffTable(changes: proposal.changes)
+                if model.current == .loading {
+                    ProgressView("Reading the current EDID to compare")
+                } else {
+                    DiffTable(changes: proposal.changes)
+                }
             }
             HStack {
                 Button("Import .bin", systemImage: "square.and.arrow.down") { importing = true }

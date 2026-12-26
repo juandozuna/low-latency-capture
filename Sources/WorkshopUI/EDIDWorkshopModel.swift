@@ -116,6 +116,9 @@ public struct EDIDWriteReport: Equatable {
 
     public var canRestore: Bool { writeAllowed && activity == .idle }
 
+    /// False when the report belongs to a card that is not the connected one.
+    public var canRestoreFromReport: Bool { canRestore && report?.restore != nil && report?.deviceID == device?.id }
+
     public var capabilityWarnings: [String] {
         guard let device, device.kind == .usb else { return [] }
         if proposal?.fileName != nil { return EDIDText.importedWarnings(device: device) }
@@ -145,6 +148,8 @@ public struct EDIDWriteReport: Equatable {
         fileMessage = nil
         activity = .idle
         current = .none
+        // A failure stays until dismissed. A success about another card would only get in the way.
+        if let new, report?.succeeded == true, report?.deviceID != new.id { report = nil }
         rebuildProposal()
         startLoading()
     }
