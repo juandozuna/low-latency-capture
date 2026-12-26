@@ -42,6 +42,8 @@ public struct AudioStatus: Sendable, Equatable {
     /// How far the two device clocks differ, in parts per million.
     public var clockDriftPPM: Double = 0
     public var underruns: Int = 0
+    /// What the devices really use. Larger than requested when one refused the size.
+    public var bufferFrames: Int = 0
     /// Unless `.unity`, Dolby cannot be recognised and would be heard as noise.
     public var inputGain: InputGainState = .unknown
     public init() {}

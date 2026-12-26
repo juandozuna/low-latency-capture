@@ -52,6 +52,9 @@ struct AudioTab: View {
             }
             Section("Timing") {
                 bufferPicker
+                if state.audioStatus.isRunning, state.audioStatus.bufferFrames > state.audio.bufferFrames {
+                    StatusLabel(severity: .warning, text: "An audio device only accepts \(state.audioStatus.bufferFrames) frames, so sound has more delay than chosen.")
+                }
                 offsetSlider
                 Hint("Positive values delay the sound. Video is never delayed.")
             }
@@ -60,7 +63,7 @@ struct AudioTab: View {
                 if let note = DeviceText.stereoOnlyNote(device) {
                     Hint(note)
                 }
-                if let warning = DeviceText.inputGainWarning(state.audioStatus.inputGain) {
+                if let warning = DeviceText.inputGainWarning(state.audioStatus, isUSB: device?.kind == .usb) {
                     StatusLabel(severity: .warning, text: warning)
                 }
                 if device?.warnings.contains(.noAudioDevice) == true {

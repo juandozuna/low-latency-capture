@@ -7,6 +7,8 @@ public struct VideoStatus: Sendable, Equatable {
     public var repeated: Int = 0
     /// Milliseconds from the frame reaching the app to it being shown. Excludes card and USB delay.
     public var frameAgeMilliseconds: Double = 0
+    /// Set while frames arrive but can't be drawn.
+    public var problem: String?
     public init() {}
 }
 
@@ -36,6 +38,7 @@ public struct LatencyResult: Sendable, Equatable {
 public enum LatencyTestError: Error, Sendable, Equatable {
     /// The flash was never seen, so the chosen display is probably not connected to the card.
     case flashNotSeen
+    case displayNotFound
     case cancelled
 }
 

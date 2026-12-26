@@ -33,12 +33,25 @@ final class VideoStats: Sendable {
         var age = RateMeter()
         var dropped = 0
         var repeated = 0
+        var failures = 0
+        var problem: String?
     }
+
+    /// Half a second at 60 fps, so one bad frame is not a problem yet.
+    static let failureLimit = 30
 
     private let state = OSAllocatedUnfairLock(initialState: State())
 
     func arrived(at time: Double) { state.withLock { $0.captured.add(time) } }
     func dropped() { state.withLock { $0.dropped += 1 } }
+    func failed(_ message: String) {
+        state.withLock {
+            $0.dropped += 1
+            $0.failures += 1
+            if $0.failures >= Self.failureLimit { $0.problem = message }
+        }
+    }
+    func succeeded() { state.withLock { $0.failures = 0; $0.problem = nil } }
     func repeated() { state.withLock { $0.repeated += 1 } }
 
     /// `arrival` is nil for a redraw or repeat, which must not count towards frame age.
@@ -56,6 +69,7 @@ final class VideoStats: Sendable {
             status.presentFPS = $0.presented.rate(at: now)
             status.dropped = $0.dropped
             status.repeated = $0.repeated
+            status.problem = $0.problem
             status.frameAgeMilliseconds = $0.age.averageValue(at: now)
             return status
         }

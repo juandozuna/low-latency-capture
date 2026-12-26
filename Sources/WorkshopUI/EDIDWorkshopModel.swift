@@ -40,6 +40,8 @@ public struct EDIDWriteReport: Equatable {
     public private(set) var device: DeviceDescriptor?
     public private(set) var current: EDIDCurrentState = .none
     public private(set) var backups: [EDIDBackup] = []
+    /// Names of backup files that can't be read or restored.
+    public private(set) var damagedBackups: [String] = []
     public private(set) var choice = EDIDChoice()
     public private(set) var proposal: EDIDProposal?
     public private(set) var proposalError: String?
@@ -200,6 +202,8 @@ public struct EDIDWriteReport: Equatable {
             let list = await service.backups(for: device)
             guard gen == generation else { return }
             backups = Self.newestFirst(list)
+            damagedBackups = await service.damagedBackupFiles().map(\.lastPathComponent)
+            guard gen == generation else { return }
             let result: EDIDCurrentState
             if locked {
                 result = .failed(EDIDText.locked)
@@ -296,7 +300,9 @@ public struct EDIDWriteReport: Equatable {
             backups = Self.newestFirst(list)
             // The backup is the freshest read, so compare against it. A pending load must not replace it.
             loadID += 1
-            current = .loaded(data: backup.edid, summary: codec.summarize(backup.edid))
+            current = backup.edid.isEmpty
+                ? .failed("The card was backed up, but its content has no EDID this app recognises, so it can't be changed.")
+                : .loaded(data: backup.edid, summary: codec.summarize(backup.edid))
             rebuildProposal()
             step = .review
         } catch {

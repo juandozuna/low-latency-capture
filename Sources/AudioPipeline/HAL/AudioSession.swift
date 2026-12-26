@@ -44,6 +44,7 @@ final class AudioSession: @unchecked Sendable {
     private let outputChannels: Int
     private let labels: [UInt32]
     private let stereoPair: (Int, Int)
+    private var bufferFrames = 0
     let gain = Shared(InputGainState.unknown)
 
     /// `inputUID` nil means audio is pushed in from outside (NDI).
@@ -80,6 +81,7 @@ final class AudioSession: @unchecked Sendable {
             for device in [input, output].compactMap({ $0 }) where frames[device.id] == nil {
                 frames[device.id] = try setBuffer(of: device, to: settings.bufferFrames)
             }
+            bufferFrames = frames.values.max() ?? 0
             inputLatency = try input.map {
                 try $0.latency(kAudioObjectPropertyScopeInput, buffer: frames[$0.id] ?? 0)
             } ?? DeviceLatency()
@@ -142,6 +144,7 @@ final class AudioSession: @unchecked Sendable {
             sourceRate: sourceRate, output: outputLatency, outputRate: outputRate)
         status.clockDriftPPM = rendered.driftPPM
         status.underruns = rendered.underruns
+        status.bufferFrames = bufferFrames
         status.inputGain = gain.access { $0 }
         return status
     }
@@ -170,8 +173,7 @@ final class AudioSession: @unchecked Sendable {
             try device.setBufferFrames(wanted)
             restores.append((device, previous))
         } catch {
-            // The device keeps its own size; sound still works, with more delay.
-            callbacks.failed(asAudioError(error))
+            // The device keeps its own size; sound still works, with more delay. `status()` reports the size.
         }
         return try device.bufferFrames()
     }

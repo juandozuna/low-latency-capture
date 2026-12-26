@@ -65,6 +65,8 @@ public enum DeviceWarning: Hashable, Sendable {
     case compressedOnly
     case experimentalEDID
     case noAudioDevice
+    /// The USB descriptors could not be read, so the wire format and link are unknown.
+    case unreadableDetails
 }
 
 public struct DeviceDescriptor: Identifiable, Sendable, Equatable {

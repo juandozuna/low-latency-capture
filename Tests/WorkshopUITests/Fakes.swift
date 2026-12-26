@@ -56,6 +56,7 @@ final class FakeService: EDIDService, @unchecked Sendable {
 
     func backups(for device: DeviceDescriptor) async -> [EDIDBackup] { saved }
 
+    func damagedBackupFiles() async -> [URL] { [] }
     func backUp(_ device: DeviceDescriptor) async throws -> EDIDBackup {
         backUpCalls += 1
         await backupGate?.wait()

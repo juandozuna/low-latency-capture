@@ -36,6 +36,8 @@ public enum LatencyTestState: Sendable, Equatable { case idle, running, done(Lat
     public var devices: [DeviceDescriptor] = []
     public var selectedDeviceID: DeviceID?
     public var isScanning = false
+    /// Why a kind of source is missing from the list, for example when the NDI library is not installed.
+    public var sourcesNote: String?
     public var phase: StagePhase = .noDevice
     public var microphonePermission: PermissionState = .unknown
     /// Read only for views. Change through `actions` so the engines are updated too.

@@ -86,6 +86,8 @@ public protocol EDIDService: AnyObject, Sendable {
     var allowsExperimentalWrites: Bool { get set }
     func currentEDID(of device: DeviceDescriptor) async throws -> Data
     func backups(for device: DeviceDescriptor) async -> [EDIDBackup]
+    /// Backup files that exist but can't be used.
+    func damagedBackupFiles() async -> [URL]
     func backUp(_ device: DeviceDescriptor) async throws -> EDIDBackup
     /// `typedConfirmation` must equal "WRITE" for experimental methods, enforced here as well as in the interface.
     func write(_ edid: Data, to device: DeviceDescriptor, typedConfirmation: String?, progress: @escaping @Sendable (Double) -> Void) async throws

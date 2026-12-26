@@ -43,6 +43,7 @@ final class DecodeThread {
         while running.access({ $0 }) {
             let status = semaphore_timedwait(core.burstSignal, mach_timespec_t(tv_sec: 0, tv_nsec: 100_000_000))
             if status != KERN_SUCCESS && status != KERN_OPERATION_TIMED_OUT && status != KERN_ABORTED {
+                core.decoder.access { $0.failed = true }
                 onFailure(.system(operation: "wait for Dolby data", status: status))
                 return
             }

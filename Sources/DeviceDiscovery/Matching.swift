@@ -66,6 +66,7 @@ enum Matching {
     static func warnings(wireFormats: [WireFormat], linkSpeed: UInt64?, bcdUSB: Int?,
                          edidSupport: EDIDSupport, audioDeviceUID: String?) -> Set<DeviceWarning> {
         var result: Set<DeviceWarning> = []
+        if wireFormats.isEmpty { result.insert(.unreadableDetails) }
         if !wireFormats.isEmpty, wireFormats.allSatisfy({ $0.codec == .mjpeg }) { result.insert(.compressedOnly) }
         if let linkSpeed, linkSpeed <= 480_000_000, let bcdUSB, bcdUSB >= 0x0210 { result.insert(.slowLink) }
         if case .experimental = edidSupport { result.insert(.experimentalEDID) }

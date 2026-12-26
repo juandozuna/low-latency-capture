@@ -50,6 +50,7 @@ enum DeviceText {
             (.slowLink, "Running at USB 2 speed. Use a USB 3 port or cable."),
             (.compressedOnly, "Sends MJPEG only"),
             (.experimentalEDID, "EDID write is experimental"),
+            (.unreadableDetails, "USB details could not be read"),
             (.noAudioDevice, "No HDMI audio input found"),
         ]
         return all.filter { device.warnings.contains($0.0) }.map(\.1)
@@ -149,11 +150,13 @@ enum DeviceText {
 }
 
 extension DeviceText {
-    static func inputGainWarning(_ gain: InputGainState) -> String? {
-        switch gain {
+    static func inputGainWarning(_ status: AudioStatus, isUSB: Bool) -> String? {
+        guard isUSB, status.isRunning else { return nil }
+        return switch status.inputGain {
         case .adjusted: "The card's input volume is not at 0 dB. PCM sound is fine, but Dolby would play as loud noise. Set the card's input to 0 dB in Audio MIDI Setup."
         case .muted: "The card's input is muted in macOS. Unmute it in Audio MIDI Setup."
-        case .unity, .unknown: nil
+        case .unknown: "The card's input volume could not be read. If Dolby plays as noise, set the card's input to 0 dB in Audio MIDI Setup."
+        case .unity: nil
         }
     }
 }

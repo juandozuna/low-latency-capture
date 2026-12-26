@@ -15,6 +15,7 @@ private final class PreviewService: EDIDService {
 
     func currentEDID(of device: DeviceDescriptor) async throws -> Data { Data(count: 256) }
     func backups(for device: DeviceDescriptor) async -> [EDIDBackup] { [Self.backup] }
+    func damagedBackupFiles() async -> [URL] { [] }
     func backUp(_ device: DeviceDescriptor) async throws -> EDIDBackup { Self.backup }
     func write(_ edid: Data, to device: DeviceDescriptor, typedConfirmation: String?, progress: @escaping @Sendable (Double) -> Void) async throws {
         if failWrites { throw EDIDWriteError.verifyFailed(restore: Self.backup) }

@@ -56,7 +56,7 @@ struct MatchingTests {
         }
         #expect(warnings([mjpeg]) == [.compressedOnly])
         #expect(warnings([mjpeg, raw]) == [])
-        #expect(warnings([]) == [])
+        #expect(warnings([]) == [.unreadableDetails])
         #expect(warnings([raw], bcd: 0x0210) == [.slowLink])
         #expect(warnings([raw], speed: 5_000_000_000, bcd: 0x0320) == [])
         #expect(warnings([raw], audio: nil) == [.noAudioDevice])

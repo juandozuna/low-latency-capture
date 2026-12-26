@@ -249,6 +249,9 @@ public struct EDIDWorkshopView: View {
 
     private var backupsSection: some View {
         Section("Backups") {
+            if !model.damagedBackups.isEmpty {
+                Notice(.warning, "These backup files can't be read or restored: \(model.damagedBackups.joined(separator: ", "))")
+            }
             if model.backups.isEmpty {
                 Text("No backups yet").foregroundStyle(.secondary)
             }

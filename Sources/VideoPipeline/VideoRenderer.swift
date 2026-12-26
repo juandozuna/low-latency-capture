@@ -189,12 +189,16 @@ final class VideoRenderer: NSObject, FrameSink, CAMetalDisplayLinkDelegate, @unc
         } catch {
             current = nil
             currentIsNew = false
-            return failed("\(error)")
+            let detail = if case .system(let text)? = error as? CaptureError { text } else { "The frame format is not supported." }
+            return failed(detail)
         }
         let arrival = currentIsNew ? current?.arrivalTime : nil
         drawable.addPresentedHandler { [stats] drawable in
             // Zero means the drawable was never shown.
             if drawable.presentedTime > 0 { stats.presented(at: drawable.presentedTime, arrival: arrival) }
+        }
+        commandBuffer.addCompletedHandler { [stats] buffer in
+            if let error = buffer.error { stats.failed(error.localizedDescription) } else { stats.succeeded() }
         }
         commandBuffer.present(drawable)
         commandBuffer.commit()
@@ -204,7 +208,7 @@ final class VideoRenderer: NSObject, FrameSink, CAMetalDisplayLinkDelegate, @unc
     }
 
     private func failed(_ message: String) {
-        stats.dropped()
+        stats.failed(message)
         if !failing { Self.log.error("\(message, privacy: .public)") }
         failing = true
     }
