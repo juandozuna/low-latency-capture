@@ -231,7 +231,7 @@ public struct EDIDWorkshopView: View {
         Section("Current EDID") {
             switch model.current {
             case .none:
-                Text("Not read yet").foregroundStyle(.secondary)
+                Text(model.hasWriteMethod ? "Not read yet" : "Can’t be read on this card").foregroundStyle(.secondary)
             case .loading:
                 ProgressView("Reading EDID")
             case .failed(let message):

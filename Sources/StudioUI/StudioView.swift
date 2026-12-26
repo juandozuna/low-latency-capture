@@ -73,7 +73,7 @@ public struct StudioView<Stage: View, EDIDInspector: View, StatsInspector: View,
 
     @ViewBuilder private var centre: some View {
         if isWorkshopOpen && !state.isFullScreen {
-            workshop.frame(maxWidth: .infinity, maxHeight: .infinity)
+            Color(nsColor: .windowBackgroundColor).overlay { workshop }
         } else {
             // Overlays never affect the size. In a ZStack the message texts would set the window's minimum height.
             Color.black

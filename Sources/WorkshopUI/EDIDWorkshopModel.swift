@@ -190,7 +190,7 @@ public struct EDIDWriteReport: Equatable {
 
     private func startLoading() {
         loadID += 1
-        guard let device, !Self.isEncoderManaged(device) else {
+        guard let device, Self.canBeRead(device) else {
             current = .none
             loadTask = nil
             return
@@ -221,8 +221,12 @@ public struct EDIDWriteReport: Equatable {
         }
     }
 
-    private static func isEncoderManaged(_ device: DeviceDescriptor) -> Bool {
-        if case .managedByEncoder = device.edidSupport { true } else { false }
+    /// Read-only cards and encoders give no way to read the EDID either. The view already says why.
+    private static func canBeRead(_ device: DeviceDescriptor) -> Bool {
+        switch device.edidSupport {
+        case .writable, .experimental: true
+        case .readOnly, .managedByEncoder: false
+        }
     }
 
     private static func newestFirst(_ list: [EDIDBackup]) -> [EDIDBackup] { list.sorted { $0.date > $1.date } }
