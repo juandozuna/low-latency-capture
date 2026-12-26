@@ -133,4 +133,9 @@ import Testing
         rig.coordinator.runLatencyTest(on: 1)
         #expect(await rig.until { if case .failed = rig.state.latencyTest { true } else { false } })
     }
+
+    @Test func opensNetworkSourcesThatListNoFormats() {
+        let ndi = DeviceDescriptor(id: DeviceID(rawValue: "n"), kind: .ndi, name: "N", edidSupport: .managedByEncoder(nil))
+        #expect(CaptureCoordinator.format(nil, for: ndi)?.codec == .ndi)
+    }
 }

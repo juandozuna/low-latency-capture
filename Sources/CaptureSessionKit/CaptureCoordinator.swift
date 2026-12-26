@@ -199,6 +199,10 @@ import Foundation
     /// The remembered format when the card still offers it, otherwise the best one.
     static func format(_ remembered: VideoFormat?, for device: DeviceDescriptor) -> VideoFormat? {
         if let remembered, device.formats.contains(remembered) { return remembered }
+        // NDI senders decide the format and announce it only once connected, through `.started`.
+        if device.kind == .ndi, device.formats.isEmpty {
+            return VideoFormat(width: 1920, height: 1080, frameRate: 60, pixelFormat: 0, codec: .ndi)
+        }
         return device.formats.first
     }
 
